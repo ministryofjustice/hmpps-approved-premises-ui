@@ -194,32 +194,4 @@ export default {
         jsonBody: args.timeline,
       },
     }),
-
-  stubSpaceBookingEmergencyTransferCreate: (placement: Cas1SpaceBooking) =>
-    stubFor({
-      request: {
-        method: 'POST',
-        urlPattern: paths.premises.placements.emergencyTransfer({
-          premisesId: placement.premises.id,
-          placementId: placement.id,
-        }),
-      },
-      response: {
-        status: 200,
-      },
-    }),
-
-  stubApprovePlacementAppeal: (placement: Cas1SpaceBooking) =>
-    stubFor({
-      request: {
-        method: 'POST',
-        urlPattern: paths.premises.placements.appeal({
-          premisesId: placement.premises.id,
-          placementId: placement.id,
-        }),
-      },
-      response: {
-        status: 200,
-      },
-    }),
 }

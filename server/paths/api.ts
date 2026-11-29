@@ -82,8 +82,6 @@ export default {
       departure: cas1SpaceBookingSingle.path('departure'),
       cancel: cas1SpaceBookingSingle.path('cancellations'),
       timeline: cas1SpaceBookingSingle.path('timeline'),
-      emergencyTransfer: cas1SpaceBookingSingle.path('emergency-transfer'),
-      appeal: cas1SpaceBookingSingle.path('appeal'),
     },
     occupancyReport: cas1Premises.path('occupancy-report'),
     localRestrictions: {
@@ -141,7 +139,6 @@ export default {
   placementRequests: {
     show: cas1PlacementRequestSingle,
     dashboard: cas1PlacementRequests,
-    changeRequests: cas1PlacementRequests.path('change-requests'),
     bookingNotMade: cas1PlacementRequestSingle.path('booking-not-made'),
     withdrawal: {
       create: cas1PlacementRequestSingle.path('withdrawal'),
@@ -149,10 +146,6 @@ export default {
     spaceBookings: {
       create: cas1SpaceBookings,
     },
-    appeal: cas1PlacementRequestSingle.path('appeal'),
-    plannedTransfer: cas1PlacementRequestSingle.path('planned-transfer'),
-    extension: cas1PlacementRequestSingle.path('extension'),
-    changeRequest: cas1PlacementRequestSingle.path('change-requests/:changeRequestId'),
   },
   placementApplications: {
     update: cas1PlacementApplicationsSingle,
