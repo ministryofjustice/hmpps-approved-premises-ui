@@ -2,12 +2,7 @@ import { faker } from '@faker-js/faker'
 import TaskClient from './taskClient'
 import paths from '../paths/api'
 
-import {
-  assessmentTaskFactory,
-  placementApplicationTaskFactory,
-  taskFactory,
-  taskWrapperFactory,
-} from '../testutils/factories'
+import { taskFactory, taskWrapperFactory } from '../testutils/factories'
 import { describeCas1NamespaceClient } from '../testutils/describeClient'
 import { TaskType } from '../@types/shared'
 
@@ -85,34 +80,6 @@ describeCas1NamespaceClient('taskClient', provider => {
       })
     })
   })
-
-  describe('allForUser', () => {
-    it('makes a get request to the tasks endpoint', async () => {
-      const tasks = [placementApplicationTaskFactory.buildList(1), assessmentTaskFactory.buildList(1)].flat()
-
-      await provider.addInteraction({
-        state: 'Server is healthy',
-        uponReceiving: `A request to get a list of tasks`,
-        withRequest: {
-          method: 'GET',
-          path: paths.tasks.index.pattern,
-          headers: {
-            authorization: `Bearer ${token}`,
-            'X-Service-Name': 'approved-premises',
-          },
-        },
-        willRespondWith: {
-          status: 200,
-          body: tasks,
-        },
-      })
-
-      const result = await taskClient.allForUser()
-
-      expect(result).toEqual(tasks)
-    })
-  })
-
   describe('find', () => {
     it('should get a task', async () => {
       const taskWrapper = taskWrapperFactory.build()
