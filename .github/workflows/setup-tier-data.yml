@@ -35,15 +35,13 @@ on:
         default: true
       release-date:
         description: >-
-          Expected release date (YYYY-MM-DD). Leave blank to use
-          'Release from prison' instead.
+          Expected release date (YYYY-MM-DD). Leave blank if "Release from prison" is not selected.
         type: string
         required: false
         default: ''
       sexual-offence:
         description: >-
-          Sexual offences: add a sexual offence as the person's conviction. Unselect for a
-          non-sexual offence instead; does not affect the selected tier.
+          Sexual offences: add a sexual offence as the person's conviction.
         type: boolean
         required: false
         default: true
