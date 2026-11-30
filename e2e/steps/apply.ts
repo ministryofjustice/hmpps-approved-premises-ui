@@ -1,6 +1,6 @@
 import { Page, expect } from '@playwright/test'
 
-import { AppealDecision, ApplicationType, TestOptions } from '@approved-premises/e2e'
+import { AppealDecision, ApplicationType, TestOptions, UserFullDetails } from '@approved-premises/e2e'
 import { Cas2InterstitialPage } from 'e2e/pages/apply/cas2InterstitialPage'
 import {
   ApplyPage,
@@ -17,7 +17,7 @@ import { BasePage } from '../pages/basePage'
 import { ShowPage } from '../pages/apply/showPage'
 import { assessmentShouldHaveCorrectDeadlineAndAllocatedUser } from './workflow'
 import { SelectIndexOffencePage } from '../pages/apply/selectIndexOffencePage'
-import { visitDashboard } from './signIn'
+import { signIn, visitDashboard } from './signIn'
 import { StartWarningPage } from '../pages/apply/startWarningPage'
 
 export const startAnApplication = async (dashboard: DashboardPage, page: Page) => {
@@ -45,7 +45,11 @@ export const enterAndConfirmCrn = async (page: Page, crn: string) => {
   const cas2InterstitialHeading = page.getByRole('heading', {
     name: /may be eligible for Short-term accommodation \(CAS2\)/i,
   })
-  if (await cas2InterstitialHeading.isVisible()) {
+  const isCas2Interstitial = await cas2InterstitialHeading
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false)
+  if (isCas2Interstitial) {
     await cas2InterstitialPage.clickContinue()
     await cas2InterstitialPage.shouldShowInformationHeading()
     await cas2InterstitialPage.clickApplyForCas1()
@@ -76,9 +80,15 @@ export const assertCas2InterstitialPageShown = async (page: Page, crn: string) =
   await cas2InterstitialPage.shouldShowInformationHeading()
 }
 
-export const redirectToCas2Application = async (page: Page) => {
+export const redirectToCas2Application = async (page: Page, user: UserFullDetails) => {
   const cas2InterstitialPage = new Cas2InterstitialPage(page)
   await cas2InterstitialPage.clickApplyForCas2()
+
+  // when running tests locally, user needs to sign in again when going from localhost to dev
+  if (page.url().includes('sign-in')) {
+    await signIn(page, user, { redirectToRoot: false })
+  }
+
   await cas2InterstitialPage.shouldBeRedirectedToCas2()
 }
 
@@ -198,8 +208,16 @@ export const completeOasysImportTask = async (page: Page, oasysSections: Array<s
   const taskListPage = new TasklistPage(page)
   await taskListPage.clickTask('Choose sections of OASys to import')
 
-  const oasysPage = await ApplyPage.initialize(page, 'Which of the following sections of OASys do you want to import?')
-  await oasysPage.checkCheckBoxes(oasysSections)
+  const oasysSectionsHeading = page.getByRole('heading', {
+    name: 'Which of the following sections of OASys do you want to import?',
+  })
+  const oasysUnavailableHeading = page.getByRole('heading', { name: 'Oasys Information' })
+  await expect(oasysSectionsHeading.or(oasysUnavailableHeading)).toBeVisible()
+
+  const oasysPage = new ApplyPage(page)
+  if (await oasysSectionsHeading.isVisible()) {
+    await oasysPage.checkCheckBoxes(oasysSections)
+  }
   await oasysPage.clickSave()
 
   const roshSummaryPage = await ApplyPage.initialize(page)
@@ -261,11 +279,20 @@ export const completePrisonNotesTask = async (page: Page) => {
   await taskListPage.clickTask('Review prison information')
 
   const prisonInformationPage = await ApplyPage.initialize(page, 'Prison information')
-  // TODO once this CRN has prison case notes again
-  // await prisonInformationPage.checkCheckBoxes(['Select case note from Thursday 21 April 2022'])
-  await prisonInformationPage.clickTab('Adjudications')
-  await prisonInformationPage.clickTab('ACCT')
-  await prisonInformationPage.clickTab('Prison case notes')
+
+  const adjudicationsTab = page.getByRole('link', { name: 'Adjudications' })
+  const nomisFailedRadio = page.getByRole('radio', { name: 'No' })
+  await expect(adjudicationsTab.or(nomisFailedRadio)).toBeVisible()
+
+  if (await adjudicationsTab.isVisible()) {
+    // TODO once this CRN has prison case notes again
+    // await prisonInformationPage.checkCheckBoxes(['Select case note from Thursday 21 April 2022'])
+    await prisonInformationPage.clickTab('Adjudications')
+    await prisonInformationPage.clickTab('ACCT')
+    await prisonInformationPage.clickTab('Prison case notes')
+  } else {
+    await prisonInformationPage.checkRadio('No')
+  }
   await prisonInformationPage.clickSave()
 }
 
@@ -476,7 +503,15 @@ export const shouldSeeConfirmationPage = async (page: Page) => {
   await confirmationPage.shouldShowLinkToSurvey()
 }
 
-export const startIneligibleApplication = async ({ page, person }: { page: Page; person: TestOptions['person'] }) => {
+export const startIneligibleApplication = async ({
+  page,
+  person,
+  user,
+}: {
+  page: Page
+  person: TestOptions['person']
+  user: UserFullDetails
+}) => {
   // Given I visit the Dashboard
   const dashboard = await visitDashboard(page)
 
@@ -487,7 +522,7 @@ export const startIneligibleApplication = async ({ page, person }: { page: Page;
   await assertCas2InterstitialPageShown(page, person.crn)
 
   // Then I should be redirected to the CAS2 application page
-  await redirectToCas2Application(page)
+  await redirectToCas2Application(page, user)
 }
 
 export const createApplication = async (
@@ -601,9 +636,14 @@ export const recordAnAppealOnApplication = async (page: Page, applicationId: str
   }
 }
 
-export const assessmentShouldBeAllocatedToCorrectUser = async (page: Page, applicationId: string, user: string) => {
+export const assessmentShouldBeAllocatedToCorrectUser = async (
+  page: Page,
+  applicationId: string,
+  user: string,
+  crn?: string,
+) => {
   const dashboard = await visitDashboard(page)
-  await assessmentShouldHaveCorrectDeadlineAndAllocatedUser(dashboard, page, applicationId, 10, user)
+  await assessmentShouldHaveCorrectDeadlineAndAllocatedUser(dashboard, page, applicationId, 10, user, crn)
 }
 
 const withdrawApplication = async (page: Page) => {
