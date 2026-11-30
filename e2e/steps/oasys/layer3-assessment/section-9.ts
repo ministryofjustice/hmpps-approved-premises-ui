@@ -30,6 +30,13 @@ const fillOasysTextarea = async (page: Page, selector: string, value: string) =>
   )
 }
 
+const dismissTierBasedOnRiskDialogIfPresent = async (page: Page) => {
+  const yesButton = page.locator('div[role="alertdialog"] #YES')
+  if (await yesButton.isVisible({ timeout: 2_000 }).catch(() => false)) {
+    await yesButton.click()
+  }
+}
+
 export const completeRoSHSection9RoSHSummary = async (page: Page) => {
   await page.getByRole('link', { name: 'RoSH Full Analysis' }).click()
   await page.getByRole('link', { name: 'Section 9' }).click()
@@ -46,10 +53,14 @@ export const completeRoSHSection9RoSHSummary = async (page: Page) => {
   )
 
   await page.locator('#B6737316531953403').click()
+  await dismissTierBasedOnRiskDialogIfPresent(page)
+
   await page.getByRole('link', { name: 'RoSH Full Analysis' }).click()
   await page.getByRole('link', { name: 'Section 9' }).click()
+  await dismissTierBasedOnRiskDialogIfPresent(page)
   await expect(page.locator('#textarea_FA65:visible').first()).not.toHaveValue('')
   await expect(page.locator('#textarea_FA66:visible').first()).not.toHaveValue('')
   await page.locator('#B6737316531953403').click()
+  await dismissTierBasedOnRiskDialogIfPresent(page)
   await expect(page.locator('#contextleft > h3')).toHaveText('Risk of Serious Harm Summary (Layer 3)')
 }
