@@ -32,7 +32,11 @@ const fillOasysTextarea = async (page: Page, selector: string, value: string) =>
 
 const dismissTierBasedOnRiskDialogIfPresent = async (page: Page) => {
   const yesButton = page.locator('div[role="alertdialog"] #YES')
-  if (await yesButton.isVisible({ timeout: 2_000 }).catch(() => false)) {
+  const dialogAppeared = await yesButton
+    .waitFor({ state: 'visible', timeout: 2_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (dialogAppeared) {
     await yesButton.click()
   }
 }
