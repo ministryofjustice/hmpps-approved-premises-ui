@@ -2,8 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type Cas1RejectChangeRequest = {
-    decisionJson: Record<string, any>;
-    rejectionReasonId: string;
+export type Cas1ExternalPremisesV2Dto = {
+    addressLine1: string;
+    addressLine2?: string;
+    postcode: string;
+    town?: string;
 };
 
