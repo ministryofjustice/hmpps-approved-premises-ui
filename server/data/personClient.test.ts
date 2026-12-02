@@ -9,7 +9,7 @@ import {
   acctAlertFactory,
   activeOffenceFactory,
   adjudicationFactory,
-  bookingDetailsFactory,
+  cas1SmokerStatusFactory,
   cas1OasysGroupFactory,
   cas1OASysMetadataFactory,
   licenceFactory,
@@ -431,28 +431,28 @@ describeCas1NamespaceClient('cas1PersonClient', provider => {
     )
   })
 
-  describe('bookingDetails', () => {
-    it('calls the API with CRN and retrieves booking details', async () => {
-      const bookingDetails = bookingDetailsFactory.build()
+  describe('smokerStatus', () => {
+    it('calls the API with CRN and retrieves smoker status', async () => {
+      const smokerStatus = cas1SmokerStatusFactory.build()
 
       await provider.addInteraction({
         state: 'Server is healthy',
-        uponReceiving: 'A request to get the booking details for a person',
+        uponReceiving: 'A request to get the smoker status for a person',
         withRequest: {
           method: 'GET',
-          path: paths.people.bookingDetails({ crn }),
+          path: paths.people.smokerStatus({ crn }),
           headers: {
             authorization: `Bearer ${token}`,
           },
         },
         willRespondWith: {
           status: 200,
-          body: bookingDetails,
+          body: smokerStatus,
         },
       })
 
-      const result = await personClient.bookingDetails(crn)
-      expect(result).toEqual(bookingDetails)
+      const result = await personClient.smokerStatus(crn)
+      expect(result).toEqual(smokerStatus)
     })
   })
 

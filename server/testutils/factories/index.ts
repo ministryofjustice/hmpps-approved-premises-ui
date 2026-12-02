@@ -9,7 +9,7 @@ import cas1ApplicationSummaryFactory from './cas1ApplicationSummary'
 import assessmentTaskFactory from './assessmentTask'
 import assessmentFactory from './assessment'
 import assessmentSummaryFactory from './cas1AssessmentSummary'
-import bookingDetailsFactory from './bookingDetails'
+import cas1SmokerStatusFactory from './cas1SmokerStatus'
 import bookingNotMadeFactory from './bookingNotMade'
 import clarificationNoteFactory from './clarificationNote'
 import contingencyPlanPartnerFactory from './contingencyPlanPartner'
@@ -112,7 +112,7 @@ export {
   assessmentTaskFactory,
   assessmentFactory,
   assessmentSummaryFactory,
-  bookingDetailsFactory,
+  cas1SmokerStatusFactory,
   bookingNotMadeFactory,
   cas1BedDetailFactory,
   cas1DepartureReasonsFactory,

@@ -6,7 +6,7 @@ import { healthTabController, mentalHealthTabController } from './health'
 import { PersonService } from '../../services'
 import {
   acctAlertFactory,
-  bookingDetailsFactory,
+  cas1SmokerStatusFactory,
   cas1OasysGroupFactory,
   cas1SpaceBookingFactory,
   dietAndAllergyResponseFactory,
@@ -43,23 +43,23 @@ describe('Health tab', () => {
 
   describe('healthTabController', () => {
     it('should get acctAlerts and then render the cards', async () => {
-      const bookingDetails = bookingDetailsFactory.build()
+      const smokerStatus = cas1SmokerStatusFactory.build()
       const dietAndAllergy = dietAndAllergyResponseFactory.build()
       jest.spyOn(healthUtils, 'healthDetailsCards').mockReturnValue(mockCardList)
       personService.getOasysAnswers.mockResolvedValue(supportingInformation)
-      personService.getBookingDetails.mockResolvedValue(bookingDetails)
+      personService.getSmokerStatus.mockResolvedValue(smokerStatus)
       personService.getDietAndAllergyDetails.mockResolvedValue(dietAndAllergy)
 
       const result = await healthTabController({ personService, token, crn, placement })
 
       expect(result).toEqual({ cardList: mockCardList, subHeading: 'Health and disability' })
       expect(personService.getOasysAnswers).toHaveBeenCalledWith(token, crn, 'supportingInformation', 'allow_all', [13])
-      expect(personService.getBookingDetails).toHaveBeenCalledWith(token, crn)
+      expect(personService.getSmokerStatus).toHaveBeenCalledWith(token, crn)
       expect(healthDetailsCards).toHaveBeenCalledWith({
         supportingInformation,
         supportingInformationOutcome: 'success',
-        bookingDetails,
-        bookingDetailsOutcome: 'success',
+        smokerStatus,
+        smokerStatusOutcome: 'success',
         dietAndAllergy,
         dietAndAllergyOutcome: 'success',
         crn,

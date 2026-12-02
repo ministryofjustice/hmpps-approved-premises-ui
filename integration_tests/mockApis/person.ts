@@ -5,7 +5,7 @@ import { SuperAgentRequest } from 'superagent'
 import type {
   ActiveOffence,
   Adjudication,
-  BookingDetails,
+  Cas1SmokerStatusDto,
   Cas1OASysGroup,
   Cas1OASysSupportingInformationQuestionMetaData,
   Cas1PersonalTimeline,
@@ -320,24 +320,24 @@ export default {
       },
     }),
 
-  stubBookingDetails: (args: { person: Person; bookingDetails: BookingDetails }) =>
+  stubSmokerStatus: (args: { person: Person; smokerStatus: Cas1SmokerStatusDto }) =>
     stubFor({
       request: {
         method: 'GET',
-        url: paths.people.bookingDetails({ crn: args.person.crn }),
+        url: paths.people.smokerStatus({ crn: args.person.crn }),
       },
       response: {
         status: 200,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-        jsonBody: args.bookingDetails,
+        jsonBody: args.smokerStatus,
       },
     }),
 
-  stubBookingDetails404: (args: { person: Person }) =>
+  stubSmokerStatus404: (args: { person: Person }) =>
     stubFor({
       request: {
         method: 'GET',
-        url: paths.people.bookingDetails({ crn: args.person.crn }),
+        url: paths.people.smokerStatus({ crn: args.person.crn }),
       },
       response: {
         status: 404,

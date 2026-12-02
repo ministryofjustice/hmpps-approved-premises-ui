@@ -171,7 +171,7 @@ export default {
     spaceBookings: cas1Person.path('space-bookings'),
     licenceDetails: cas1Person.path('licence-details'),
     csraSummaries: cas1Person.path('csra-summaries'),
-    bookingDetails: cas1Person.path('booking-details'),
+    smokerStatus: cas1Person.path('smoker-status'),
     caseDetail: cas1Person.path('case-detail'),
     dietAndAllergy: cas1Person.path('diet-and-allergy-details'),
   },

@@ -1,4 +1,4 @@
-import { BookingDetails, Cas1OASysGroup, DietAndAllergyResponse, PersonAcctAlert } from '@approved-premises/api'
+import { Cas1OASysGroup, Cas1SmokerStatusDto, DietAndAllergyResponse, PersonAcctAlert } from '@approved-premises/api'
 import { TabControllerParameters } from './TabControllerParameters'
 import { TabData } from './index'
 import { healthDetailsCards, mentalHealthCards } from './healthUtils'
@@ -11,12 +11,12 @@ export const healthTabController = async ({
   placement,
 }: TabControllerParameters): Promise<TabData> => {
   const {
-    values: [supportingInformation, bookingDetails, dietAndAllergy],
-    outcomes: [supportingInformationOutcome, bookingDetailsOutcome, dietAndAllergyOutcome],
-  }: { values: [Cas1OASysGroup, BookingDetails, DietAndAllergyResponse]; outcomes: Array<ApiOutcome> } =
+    values: [supportingInformation, smokerStatus, dietAndAllergy],
+    outcomes: [supportingInformationOutcome, smokerStatusOutcome, dietAndAllergyOutcome],
+  }: { values: [Cas1OASysGroup, Cas1SmokerStatusDto, DietAndAllergyResponse]; outcomes: Array<ApiOutcome> } =
     await settlePromisesWithOutcomes([
       personService.getOasysAnswers(token, crn, 'supportingInformation', 'allow_all', [13]),
-      personService.getBookingDetails(token, crn),
+      personService.getSmokerStatus(token, crn),
       personService.getDietAndAllergyDetails(token, crn),
     ])
   return {
@@ -24,8 +24,8 @@ export const healthTabController = async ({
     cardList: healthDetailsCards({
       supportingInformation,
       supportingInformationOutcome,
-      bookingDetails,
-      bookingDetailsOutcome,
+      smokerStatus,
+      smokerStatusOutcome,
       dietAndAllergy,
       dietAndAllergyOutcome,
       crn,

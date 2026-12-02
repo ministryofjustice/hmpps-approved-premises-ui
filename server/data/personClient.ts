@@ -3,7 +3,6 @@ import { Response } from 'express'
 import type {
   ActiveOffence,
   Adjudication,
-  BookingDetails,
   Cas1OASysGroup,
   Cas1OASysGroupName,
   Cas1OASysMetadata,
@@ -18,6 +17,7 @@ import type {
   CaseDetail,
   DietAndAllergyResponse,
   Cas1OASysAssessmentSuitabilityStrategyDto,
+  Cas1SmokerStatusDto,
 } from '@approved-premises/api'
 
 import RestClient from './restClient'
@@ -134,8 +134,8 @@ export default class PersonClient {
     })
   }
 
-  async bookingDetails(crn: string): Promise<BookingDetails> {
-    return this.restClient.get<BookingDetails>({ path: paths.people.bookingDetails({ crn }) })
+  async smokerStatus(crn: string): Promise<Cas1SmokerStatusDto> {
+    return this.restClient.get<Cas1SmokerStatusDto>({ path: paths.people.smokerStatus({ crn }) })
   }
 
   async caseDetail(crn: string): Promise<CaseDetail> {

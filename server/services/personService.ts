@@ -2,7 +2,6 @@ import type { Response } from 'express'
 import type {
   ActiveOffence,
   Adjudication,
-  BookingDetails,
   Cas1OASysGroup,
   Cas1OASysGroupName,
   Cas1OASysMetadata,
@@ -16,6 +15,7 @@ import type {
   PrisonCaseNote,
   CaseDetail,
   Cas1OASysAssessmentSuitabilityStrategyDto,
+  Cas1SmokerStatusDto,
 } from '@approved-premises/api'
 import { HttpError } from 'http-errors'
 import type { PersonClient, RestClientBuilder } from '../data'
@@ -115,8 +115,8 @@ export default class PersonService {
     return this.personClientFactory(token).spaceBookings(crn, includeCancelled)
   }
 
-  async getBookingDetails(token: string, crn: string): Promise<BookingDetails> {
-    return this.personClientFactory(token).bookingDetails(crn)
+  async getSmokerStatus(token: string, crn: string): Promise<Cas1SmokerStatusDto> {
+    return this.personClientFactory(token).smokerStatus(crn)
   }
 
   async getCaseDetail(token: string, crn: string): Promise<CaseDetail> {
