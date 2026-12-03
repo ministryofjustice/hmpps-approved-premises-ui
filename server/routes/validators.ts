@@ -16,7 +16,6 @@ export const fieldValidators: Validators = {
   date: validators.isoDate,
   placementId: validators.uuid,
   temporality: validators.key,
-  changeRequestId: validators.uuid,
   category: validators.key,
   documentId: validators.uuid,
   crn: validators.crn,

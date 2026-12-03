@@ -1,12 +1,5 @@
 import { Response } from 'superagent'
-import {
-  ApArea,
-  AvailableTierDto,
-  Cas1ChangeRequestType,
-  Cas1CruManagementArea,
-  NamedId,
-  NonArrivalReason,
-} from '@approved-premises/api'
+import { ApArea, AvailableTierDto, Cas1CruManagementArea, NonArrivalReason } from '@approved-premises/api'
 import { ReferenceData } from '@approved-premises/ui'
 import { stubFor } from './setup'
 import {
@@ -114,48 +107,6 @@ const stubMoveOnCategoriesReferenceData = (moveOnCategories?: Array<ReferenceDat
     },
   })
 
-const stubChangeRequestReasonsReferenceData = ({
-  changeRequestType,
-  reasons,
-}: {
-  changeRequestType: Cas1ChangeRequestType
-  reasons: Array<NamedId>
-}) =>
-  stubFor({
-    request: {
-      method: 'GET',
-      url: paths.cas1ReferenceData({ type: `change-request-reasons/${changeRequestType}` }),
-    },
-    response: {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json;charset=UTF-8',
-      },
-      jsonBody: reasons,
-    },
-  })
-
-const stubChangeRequestRejectionReasonsReferenceData = ({
-  changeRequestType,
-  reasons,
-}: {
-  changeRequestType: Cas1ChangeRequestType
-  reasons: Array<NamedId>
-}) =>
-  stubFor({
-    request: {
-      method: 'GET',
-      url: paths.cas1ReferenceData({ type: `change-request-rejection-reasons/${changeRequestType}` }),
-    },
-    response: {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json;charset=UTF-8',
-      },
-      jsonBody: reasons,
-    },
-  })
-
 const stubTierReferenceData = ({ tiers }: { tiers: Array<AvailableTierDto> }) =>
   stubFor({
     request: {
@@ -177,7 +128,5 @@ export default {
   stubNonArrivalReasonsReferenceData,
   stubDepartureReasonsReferenceData,
   stubMoveOnCategoriesReferenceData,
-  stubChangeRequestReasonsReferenceData,
-  stubChangeRequestRejectionReasonsReferenceData,
   stubTierReferenceData,
 }
