@@ -223,6 +223,7 @@
     "@ministryofjustice/frontend": {
       "moment": "2.31.0"
     },
+    "tar": "^8.0.5",
     "@opentelemetry/core@>=2.0.0 <2.8.0": "^2.8.0",
     "diff": "^8.0.3",
     "serialize-javascript": "^7.0.5",
