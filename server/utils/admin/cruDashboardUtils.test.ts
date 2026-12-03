@@ -85,7 +85,7 @@ describe('CRU dashboard utilities', () => {
       ])
     })
 
-    it('returns CRU dashboard tab items without change requests for a user without change request list permission', () => {
+    it('returns CRU dashboard tab items for a user without permissions', () => {
       const user = userDetailsFactory.build({ permissions: [] })
 
       expect(cruDashboardTabItems(user, 'matched', 'cru-management-area-id', 'standardRelease')).toEqual([

@@ -573,39 +573,9 @@ export type MultiPageFormData = {
   departures?: Record<Cas1SpaceBooking['id'], DepartureFormData>
   spaceSearch?: Record<PlacementRequestDetail['id'], SpaceSearchFormData>
   transfers?: Record<Cas1SpaceBooking['id'], TransferFormData>
-  appeals?: Record<Cas1SpaceBooking[id], AppealFormData>
   nationalSpaceSearch?: Record<string, NationalSpaceSearchFormData>
   residenceTaskData?: Record<Cas1SpaceBooking['id'], TaskData>
 }
-
-export type ChangeRequestReason =
-  | 'staffConflictOfInterest'
-  | 'exclusionZoneOrProximityToVictim'
-  | 'offenceNotAccepted'
-  | 'apCannotMeetSpecificNeeds'
-  | 'residentMixOrNonAssociates'
-  | 'extendingThePlacementNoCapacityAtCurrentAp'
-  | 'placementPrioritisation'
-  | 'movingPersonCloserToResettlementArea'
-  | 'conflictWithStaff'
-  | 'localCommunityIssue'
-  | 'riskToResident'
-  | 'publicProtection'
-  | 'apClosure'
-  | 'noSuitableApAvailable'
-  | 'other'
-
-export type AppealJson<K = ChangeRequestReason> = {
-  areaManagerName: string
-  areaManagerEmail: string
-  appealReason: K
-  notes: string
-  approvalDate: string
-} & {
-  [P in `${K}Detail`]?: string
-}
-
-export type AppealFormData = ObjectWithDateParts<'approvalDate'> & AppealJson
 
 export type DateRange = {
   from: string
