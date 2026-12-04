@@ -58,7 +58,6 @@ import cas1PremisesSearchResultSummaryFactory from './cas1PremisesSearchResultSu
 import spaceSearchParametersFactory from './spaceSearchParameters'
 import spaceSearchResultFactory from './spaceSearchResult'
 import spaceSearchResultsFactory from './spaceSearchResults'
-import cas1ApprovedPlacementAppealfactory from './cas1ApprovedPlacementAppeal'
 import cas1PremisesBedSummaryFactory from './cas1PremisesBedSummary'
 import cas1PremisesFactory from './cas1Premises'
 import cas1PremisesBasicSummaryFactory from './cas1PremisesBasicSummary'
@@ -82,7 +81,6 @@ import cas1UpdateSpaceBookingFactory from './cas1UpdateSpaceBooking'
 import { applicationTimelineFactory, cas1TimelineEventFactory, personalTimelineFactory } from './cas1Timeline'
 import cas1BedDetailFactory from './cas1BedDetail'
 import cas1NewEmergencyTransferFactory from './cas1NewEmergencyTransfer'
-import cas1ChangeRequestSummaryFactory from './cas1ChangeRequestSummary'
 import cas1PlacementRequestDetailFactory from './cas1PlacementRequestDetail'
 import cas1PlacementRequestSummaryFactory from './cas1PlacementRequestSummary'
 import oasysQuestionFactory from './oasysQuestion'
@@ -116,9 +114,7 @@ export {
   assessmentSummaryFactory,
   bookingDetailsFactory,
   bookingNotMadeFactory,
-  cas1ApprovedPlacementAppealfactory,
   cas1BedDetailFactory,
-  cas1ChangeRequestSummaryFactory,
   cas1DepartureReasonsFactory,
   cas1PremisesBedSummaryFactory,
   cas1OutOfServiceBedSummaryFactory,

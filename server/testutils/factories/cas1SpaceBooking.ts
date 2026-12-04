@@ -21,7 +21,6 @@ import cas1NewSpaceBookingCancellationFactory from './cas1NewSpaceBookingCancell
 import { departureReasonFactory } from './referenceData'
 import { BREACH_OR_RECALL_REASON_ID, PLANNED_MOVE_ON_REASON_ID } from '../../utils/placements'
 import { filterOutAPTypes } from '../../utils/match'
-import cas1ChangeRequestSummary from './cas1ChangeRequestSummary'
 import { placementCriteria } from './cas1PlacementRequestDetail'
 import cas1KeyworkerAllocationFactory from './cas1KeyworkerAllocation'
 import { overallStatusTextMap } from '../../utils/placements/status'
@@ -145,7 +144,6 @@ export default Cas1SpaceBookingFactory.define(({ params }) => {
     nonArrival: undefined as Cas1SpaceBookingNonArrival,
     cancellation: undefined as Cas1SpaceBookingCancellation,
     allowedActions: [] as Array<Cas1SpaceBookingAction>,
-    openChangeRequests: cas1ChangeRequestSummary.buildList(3),
     placementRequestApType: faker.helpers.arrayElement(apTypes),
     status: faker.helpers.arrayElement(Object.keys(overallStatusTextMap)) as Cas1SpaceBookingStatus,
   }

@@ -363,14 +363,6 @@ describe('premisesUtils', () => {
         .upcoming()
         .build({ expectedArrivalDate: DateFormats.dateObjToIsoDate(addDays(new Date(), 43)) })
       expect(placementStatusCell(placement)).toEqual({ html: 'Upcoming' })
-      expect(placementStatusCell({ ...placement, openChangeRequestTypes: ['placementAppeal'] })).toEqual({
-        html: 'Upcoming<br/>Appeal requested',
-      })
-      expect(
-        placementStatusCell({ ...placement, openChangeRequestTypes: ['placementAppeal', 'plannedTransfer'] }),
-      ).toEqual({
-        html: 'Upcoming<br/>Appeal requested<br/>Transfer requested',
-      })
     })
   })
 

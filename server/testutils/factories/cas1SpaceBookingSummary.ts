@@ -1,7 +1,6 @@
 import { Factory } from 'fishery'
 import { faker } from '@faker-js/faker'
 import {
-  Cas1ChangeRequestType,
   type Cas1SpaceBookingStatus,
   Cas1SpaceBookingSummary,
   Cas1SpaceCharacteristic,
@@ -104,7 +103,6 @@ export default Cas1SpaceBookingSummaryFactory.define(() => {
     deliusEventNumber: faker.string.numeric({ length: 6 }),
     plannedTransferRequested: false,
     appealRequested: false,
-    openChangeRequestTypes: [] as Array<Cas1ChangeRequestType>,
     transferReason: faker.helpers.arrayElement(Object.keys(newPlacementReasons)) as TransferReason,
     additionalInformation: faker.lorem.words(50),
     status: faker.helpers.arrayElement(Object.keys(overallStatusTextMap)) as Cas1SpaceBookingStatus,
