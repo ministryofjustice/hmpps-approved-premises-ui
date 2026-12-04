@@ -1,4 +1,4 @@
-import { CategorisedTask, PaginatedResponse, TaskSearchQualification } from '@approved-premises/ui'
+import { PaginatedResponse, TaskSearchQualification } from '@approved-premises/ui'
 import config, { ApiConfig } from '../config'
 import RestClient from './restClient'
 import paths from '../paths/api'
@@ -62,10 +62,6 @@ export default class TaskClient {
         isCompleted: isCompleted.toString(),
       },
     })
-  }
-
-  async allForUser(): Promise<Array<CategorisedTask>> {
-    return this.restClient.get<Array<CategorisedTask>>({ path: paths.tasks.index.pattern })
   }
 
   async find(applicationId: string, taskType: string): Promise<TaskWrapper> {

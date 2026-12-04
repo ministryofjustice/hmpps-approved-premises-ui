@@ -4,7 +4,6 @@ import type {
   PlacementRequestBookingSummary,
   Cas1PlacementRequestDetail,
   PlacementRequestStatus,
-  Cas1ChangeRequestSummary,
   Cas1Application,
   ReleaseTypeOption,
   PlacementRequestRequestType,
@@ -48,13 +47,12 @@ class Cas1PlacementRequestDetailFactory extends Factory<Cas1PlacementRequestDeta
     })
   }
 
-  withSpaceBooking(booking?: Cas1SpaceBookingSummary, changeRequest?: Cas1ChangeRequestSummary) {
+  withSpaceBooking(booking?: Cas1SpaceBookingSummary) {
     const spaceBooking = booking || cas1SpaceBookingSummaryFactory.build()
     return this.params({
       status: 'matched',
       legacyBooking: undefined,
       spaceBookings: [spaceBooking],
-      openChangeRequests: changeRequest ? [changeRequest] : [],
     })
   }
 }
@@ -86,7 +84,6 @@ export default Cas1PlacementRequestDetailFactory.define(({ params }) => {
     legacyBooking: undefined as PlacementRequestBookingSummary,
     location: faker.helpers.arrayElement(postcodeAreas),
     notes: faker.helpers.arrayElement([faker.lorem.sentences(), undefined]),
-    openChangeRequests: [] as Array<Cas1ChangeRequestSummary>,
     person: fullPersonFactory.build(),
     radius: faker.number.int({ min: 0, max: 100 }),
     releaseType: faker.helpers.arrayElement(Object.keys(allReleaseTypes)) as ReleaseTypeOption,

@@ -6,7 +6,6 @@ import type { ApprovedPremisesUser } from './ApprovedPremisesUser';
 import type { ApType } from './ApType';
 import type { AssessmentDecision } from './AssessmentDecision';
 import type { Cas1Application } from './Cas1Application';
-import type { Cas1ChangeRequestSummary } from './Cas1ChangeRequestSummary';
 import type { Cas1RequestedPlacementPeriod } from './Cas1RequestedPlacementPeriod';
 import type { Cas1SpaceBookingSummary } from './Cas1SpaceBookingSummary';
 import type { FullPerson } from './FullPerson';
@@ -52,11 +51,6 @@ export type Cas1PlacementRequestDetail = {
      * Notes from the assessor for the CRU Manager
      */
     notes?: string;
-    /**
-     * Change requests were developed but never used
-     * @deprecated
-     */
-    openChangeRequests: Array<Cas1ChangeRequestSummary>;
     person: (FullPerson | RestrictedPerson | UnknownPerson);
     radius: number;
     releaseType: ReleaseTypeOption;

@@ -25,7 +25,6 @@ export default class PlacementRequestsController {
       res.render('admin/placementRequests/show', {
         backlink: getPageBackLink(paths.admin.placementRequests.show.pattern, req, [
           paths.admin.cruDashboard.index.pattern,
-          paths.admin.cruDashboard.changeRequests.pattern,
           paths.admin.cruDashboard.search.pattern,
         ]),
         adminIdentityBar: adminIdentityBar(placementRequest, res.locals.user),

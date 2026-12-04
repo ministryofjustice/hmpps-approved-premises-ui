@@ -3,7 +3,6 @@ import { expect, Page } from '@playwright/test'
 import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
 import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
 import { createCustodialEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
-import { createRegistration } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/registration/create-registration'
 import { createRelease } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/release/create-release'
 import { createAndBookPrisoner } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/api/dps/prison-api'
 import { findOffenderByCRN } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/find-offender'
@@ -14,6 +13,7 @@ import { WorkflowPerson, WorkflowPersonGender, WorkflowPersonTier } from './work
 export type PersonLifecycle = {
   crn?: string
   nomisId?: string
+  bookingId?: string
   booked: boolean
 }
 
@@ -46,6 +46,14 @@ const ABUSE_OF_TRUST_EVENT = {
   outcome: 'Adult Custody < 12m',
   length: '6',
   mainOffence: 'Abuse of Trust - Sexual Offences - 07300',
+  plea: 'Guilty',
+}
+
+const NON_SEXUAL_EVENT = {
+  appearanceType: 'Sentence',
+  outcome: 'Adult Custody < 12m',
+  length: '6',
+  mainOffence: 'Stealing by an employee - 04100',
   plea: 'Guilty',
 }
 
@@ -124,11 +132,22 @@ const assessedTiers: Array<AssessedTier> = ['A', 'B', 'C', 'D']
 export const isAssessedTier = (tier: WorkflowPersonTier): tier is AssessedTier =>
   assessedTiers.includes(tier as AssessedTier)
 
-export const createTierRegistration = async (page: Page, crn: string, tier: AssessedTier) => {
+export const createTierRegistration = async (
+  page: Page,
+  crn: string,
+  tier: AssessedTier,
+  includeSexualOffence: boolean = true,
+) => {
   const rule = TIER_RULES[tier]
 
   if (rule.mappa) {
-    await createRegistration(page, crn, 'MAPPA', TEST_TEAM.provider)
+    await createRegistrationForTestProvider(
+      page,
+      crn,
+      'MAPPA',
+      includeSexualOffence ? 'MAPPA Cat 1' : 'MAPPA Cat 2',
+      'MAPPA Level 3',
+    )
   }
 
   if (rule.extra === 'lifer-recent-release') {
@@ -145,6 +164,7 @@ export const createTestPerson = async (
   tier: WorkflowPersonTier,
   gender: WorkflowPersonGender = 'Male',
   dobOverride?: Date,
+  includeSexualOffence: boolean = true,
 ): Promise<WorkflowPerson> => {
   await loginDelius(page)
 
@@ -160,11 +180,12 @@ export const createTestPerson = async (
   console.log(`Tier: ${tier}`)
 
   if (tier !== 'NOT_SUPERVISED') {
-    console.log(`Creating custodial event for CRN ${lifecycle.crn}...`)
+    const sexualOffenceEvent = isAssessedTier(tier) ? TIER_RULES[tier].event : SA_EVENT
+    console.log(`Creating custodial event for CRN ${lifecycle.crn} (sexual offence: ${includeSexualOffence})...`)
     await createCustodialEvent(page, {
       crn: lifecycle.crn,
       allocation: { team: TEST_TEAM },
-      event: isAssessedTier(tier) ? TIER_RULES[tier].event : SA_EVENT,
+      event: includeSexualOffence ? sexualOffenceEvent : NON_SEXUAL_EVENT,
       date: convictionDate,
     })
     console.log(`Created custodial event for CRN ${lifecycle.crn}`)
@@ -172,13 +193,14 @@ export const createTestPerson = async (
 
   if (isAssessedTier(tier)) {
     console.log(`Creating Tier ${tier} registration for CRN ${lifecycle.crn}...`)
-    await createTierRegistration(page, lifecycle.crn, tier)
+    await createTierRegistration(page, lifecycle.crn, tier, includeSexualOffence)
     console.log(`Created Tier ${tier} registration for CRN ${lifecycle.crn}`)
   }
 
   console.log(`Creating and booking prisoner for CRN ${lifecycle.crn} at SWI...`)
   const { nomisId, bookingId } = await createAndBookPrisoner(page, lifecycle.crn, person)
   lifecycle.nomisId = nomisId
+  lifecycle.bookingId = bookingId
   lifecycle.booked = true
   console.log(`Created and booked prisoner ${lifecycle.nomisId} with booking ID ${bookingId}`)
 
@@ -190,6 +212,7 @@ export const createTestPerson = async (
       gender,
     },
     nomisId: lifecycle.nomisId,
+    bookingId: lifecycle.bookingId,
     convictionDate,
   }
 }

@@ -41,10 +41,10 @@
     },
     {
       "Do you know the person's release date?": "Yes",
-      "Release Date": "Sat 14 Nov 2026"
+      "Release Date": "Tue 14 Dec 2027"
     },
     {
-      "Is Sat 14 Nov 2026 the date you want the placement to start?": "Yes"
+      "Is Tue 14 Dec 2027 the date you want the placement to start?": "Yes"
     },
     {
       "What is the purpose of the AP placement?": "Provide drug or alcohol monitoring, Other",
@@ -281,9 +281,9 @@
   ],
   "move-on": [
     {
-      "Does this application require a different placement duration?": "Yes",
-      "How many weeks will the person stay at the AP?": "6 weeks",
-      "Why does this person require a different placement duration?": "some reason"
+      "Do you want to change the placement length?": "Yes",
+      "New placement length": "6 weeks",
+      "Reason for change": "some reason"
     },
     {
       "Where is the person most likely to live when they move on from the AP?": "SW11"
