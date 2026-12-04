@@ -3,7 +3,7 @@ import { render } from 'nunjucks'
 import { faker } from '@faker-js/faker'
 import {
   acctAlertFactory,
-  bookingDetailsFactory,
+  cas1SmokerStatusFactory,
   cas1OasysGroupFactory,
   cas1SpaceBookingFactory,
   dietAndAllergyResponseFactory,
@@ -62,10 +62,8 @@ describe('healthUtils', () => {
     const defaultArguments = {
       supportingInformation: cas1OasysGroupFactory.supportingInformation().build(),
       supportingInformationOutcome: success,
-      bookingDetails: bookingDetailsFactory.build({
-        profileInformation: [{ type: 'SMOKE', resultValue: 'Yes' }],
-      }),
-      bookingDetailsOutcome: success,
+      smokerStatus: cas1SmokerStatusFactory.build({ status: 'smoker' }),
+      smokerStatusOutcome: success,
       dietAndAllergy: dietAndAllergyResponseFactory.build(),
       dietAndAllergyOutcome: success,
       crn,
@@ -164,11 +162,11 @@ describe('healthUtils', () => {
     })
 
     describe('smoker details', () => {
-      it('should include error card when booking details fetch fails', () => {
+      it('should include error card when smoking status fetch fails', () => {
         const result = healthDetailsCards({
           ...defaultArguments,
-          bookingDetails: undefined,
-          bookingDetailsOutcome: 'failure',
+          smokerStatus: undefined,
+          smokerStatusOutcome: 'failure',
         })
 
         expect(result[3].topHtml).toMatchStringIgnoringWhitespace(
@@ -176,11 +174,11 @@ describe('healthUtils', () => {
         )
       })
 
-      it('should include error card when no booking details', () => {
+      it('should include error card when no smoking status details', () => {
         const result = healthDetailsCards({
           ...defaultArguments,
-          bookingDetails: undefined,
-          bookingDetailsOutcome: 'success',
+          smokerStatus: undefined,
+          smokerStatusOutcome: 'success',
         })
 
         expect(result[3]).toEqual({
@@ -290,20 +288,11 @@ describe('healthUtils', () => {
   })
 
   describe('getSmokingStatus', () => {
-    it.each([...Object.entries(smokingStatusMapping), ['unknown', 'unknown']])(
-      'if value is "%s", it should return %s',
-      (resultValue, expected) => {
-        const bookingDetails = bookingDetailsFactory.build({
-          profileInformation: [{ type: 'SMOKE', resultValue }],
-        })
-        expect(getSmokingStatus(bookingDetails)).toBe(expected)
-      },
-    )
+    it.each(Object.entries(smokingStatusMapping))('if value is "%s", it should return %s', (resultValue, expected) => {
+      expect(getSmokingStatus({ status: resultValue as 'smoker' | 'nonSmoker' | 'vaper' })).toBe(expected)
+    })
     it('should return undefined if no smoke profile row', () => {
-      const bookingDetails = bookingDetailsFactory.build({
-        profileInformation: [{ type: 'NOTSMOKE', resultValue: 'resultValue' }],
-      })
-      expect(getSmokingStatus(bookingDetails)).toBe(undefined)
+      expect(getSmokingStatus({ status: undefined })).toBe(undefined)
     })
   })
 })

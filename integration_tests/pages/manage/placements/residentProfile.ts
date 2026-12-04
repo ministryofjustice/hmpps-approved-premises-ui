@@ -1,7 +1,7 @@
 import {
   Adjudication,
   Cas1Application,
-  BookingDetails,
+  Cas1SmokerStatusDto,
   Cas1OASysGroup,
   Cas1SpaceBooking,
   Cas1SpaceBookingShortSummary,
@@ -159,8 +159,8 @@ export default class ResidentProfilePage extends Page {
     this.shouldShowCard(dietCard(dietAndAllergyResponse, 'success'))
   }
 
-  shouldShowSmokingStatus(bookingDetails: BookingDetails) {
-    this.shouldShowCard(smokerCard(bookingDetails, 'success'))
+  shouldShowSmokingStatus(smokerStatus: Cas1SmokerStatusDto) {
+    this.shouldShowCard(smokerCard(smokerStatus, 'success'))
   }
 
   shouldShowApplicationLink(placement: Cas1SpaceBooking) {

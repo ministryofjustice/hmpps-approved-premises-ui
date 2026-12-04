@@ -123,6 +123,8 @@ export type { Cas1ReferralHistory } from './models/Cas1ReferralHistory';
 export type { Cas1ReportName } from './models/Cas1ReportName';
 export type { Cas1RequestedPlacementPeriod } from './models/Cas1RequestedPlacementPeriod';
 export type { Cas1RequestsForPlacementDurationsCalculationResponseDto } from './models/Cas1RequestsForPlacementDurationsCalculationResponseDto';
+export type { Cas1SmokerStatus } from './models/Cas1SmokerStatus';
+export type { Cas1SmokerStatusDto } from './models/Cas1SmokerStatusDto';
 export type { Cas1ShortenSpaceBooking } from './models/Cas1ShortenSpaceBooking';
 export type { Cas1SpaceBooking } from './models/Cas1SpaceBooking';
 export type { Cas1SpaceBookingAction } from './models/Cas1SpaceBookingAction';

@@ -11,7 +11,7 @@ import {
   acctAlertFactory,
   activeOffenceFactory,
   adjudicationFactory,
-  bookingDetailsFactory,
+  cas1SmokerStatusFactory,
   cas1SpaceBookingShortSummaryFactory,
   personFactory,
   personalTimelineFactory,
@@ -320,16 +320,16 @@ describe('PersonService', () => {
     })
   })
 
-  describe('getBookingDetails', () => {
-    it('returns the booking details for a person', async () => {
-      const bookingDetails = bookingDetailsFactory.build()
-      personClient.bookingDetails.mockResolvedValue(bookingDetails)
+  describe('getSmokerStatus', () => {
+    it('returns the smoker status for a person', async () => {
+      const smokerStatus = cas1SmokerStatusFactory.build()
+      personClient.smokerStatus.mockResolvedValue(smokerStatus)
 
-      const result = await service.getBookingDetails(token, crn)
+      const result = await service.getSmokerStatus(token, crn)
 
-      expect(result).toEqual(bookingDetails)
+      expect(result).toEqual(smokerStatus)
       expect(personClientFactory).toHaveBeenCalledWith(token)
-      expect(personClient.bookingDetails).toHaveBeenCalledWith(crn)
+      expect(personClient.smokerStatus).toHaveBeenCalledWith(crn)
     })
   })
 

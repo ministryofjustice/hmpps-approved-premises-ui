@@ -1,6 +1,6 @@
 import {
-  BookingDetails,
   Cas1OASysGroup,
+  Cas1SmokerStatusDto,
   DietAndAllergyResponse,
   DietaryItemDto,
   PersonAcctAlert,
@@ -16,14 +16,13 @@ import { ApiOutcome, linkTo } from '../utils'
 import { bulletList, summaryListItem } from '../formUtils'
 
 export const smokingStatusMapping: Record<string, string> = {
-  Yes: 'Smoker',
-  No: 'Does not smoke or vape',
-  'Vaper/NRT Only': 'Vaper or uses nicotine replacement therapy (NRT)',
+  smoker: 'Smoker',
+  nonSmoker: 'Does not smoke or vape',
+  vaper: 'Vaper or uses nicotine replacement therapy (NRT)',
 }
 
-export const getSmokingStatus = (bookingDetails: BookingDetails): string => {
-  const smokingInfo = bookingDetails?.profileInformation?.find(info => info.type === 'SMOKE')?.resultValue
-  return smokingStatusMapping[smokingInfo] || smokingInfo
+export const getSmokingStatus = (smokerStatus: Cas1SmokerStatusDto): string | undefined => {
+  return smokerStatus?.status ? smokingStatusMapping[smokerStatus.status] : undefined
 }
 
 export const healthSideNavigation = (subTab: ResidentProfileSubTab, crn: string, placementId: string) => {
@@ -91,8 +90,8 @@ export const dietCard = (dietResponse: DietAndAllergyResponse, result: ApiOutcom
   })
 }
 
-export const smokerCard = (bookingDetails: BookingDetails, outcome: ApiOutcome): SummaryListWithCard => {
-  const smokingResult = getSmokingStatus(bookingDetails)
+export const smokerCard = (smokerStatus: Cas1SmokerStatusDto, outcome: ApiOutcome): SummaryListWithCard => {
+  const smokingResult = getSmokingStatus(smokerStatus)
   const smokingError = loadingErrorMessage(combineResultAndContent(outcome, smokingResult), 'smoking status', 'dps')
   return card({
     title: 'Smoker or vaper',
@@ -104,8 +103,8 @@ export const smokerCard = (bookingDetails: BookingDetails, outcome: ApiOutcome):
 export const healthDetailsCards = ({
   supportingInformation,
   supportingInformationOutcome,
-  bookingDetails,
-  bookingDetailsOutcome,
+  smokerStatus,
+  smokerStatusOutcome,
   dietAndAllergy,
   dietAndAllergyOutcome,
   crn,
@@ -113,8 +112,8 @@ export const healthDetailsCards = ({
 }: {
   supportingInformation: Cas1OASysGroup
   supportingInformationOutcome: ApiOutcome
-  bookingDetails: BookingDetails
-  bookingDetailsOutcome: ApiOutcome
+  smokerStatus: Cas1SmokerStatusDto
+  smokerStatusOutcome: ApiOutcome
   dietAndAllergy: DietAndAllergyResponse
   dietAndAllergyOutcome: ApiOutcome
   crn?: string
@@ -126,7 +125,7 @@ export const healthDetailsCards = ({
     card({ html: insetText(linkText) }),
     ...summaryCards(['13.1'], supportingInformation, supportingInformationOutcome),
     dietCard(dietAndAllergy, dietAndAllergyOutcome),
-    smokerCard(bookingDetails, bookingDetailsOutcome),
+    smokerCard(smokerStatus, smokerStatusOutcome),
   ]
 }
 

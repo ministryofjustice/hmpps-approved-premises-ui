@@ -5,7 +5,7 @@ import {
   adjudicationFactory,
   applicationFactory,
   assessmentFactory,
-  bookingDetailsFactory,
+  cas1SmokerStatusFactory,
   cas1OasysGroupFactory,
   cas1PremisesBasicSummaryFactory,
   cas1SpaceBookingFactory,
@@ -92,7 +92,7 @@ context('ResidentProfile', () => {
       const acctAlerts = acctAlertFactory.buildList(5)
       const oasysSupportingInformation = cas1OasysGroupFactory.supportingInformation().build()
       const riskToSelf = cas1OasysGroupFactory.riskToSelf().build()
-      const bookingDetails = bookingDetailsFactory.build()
+      const smokerStatus = cas1SmokerStatusFactory.build()
       const dietAndAllergyResponse = dietAndAllergyResponseFactory.build()
 
       cy.task('stubAcctAlerts', { person: placement.person, acctAlerts })
@@ -113,7 +113,7 @@ context('ResidentProfile', () => {
         suitabilityStrategy: 'allow_all',
         includeOptionalSections: [10],
       })
-      cy.task('stubBookingDetails', { person: placement.person, bookingDetails })
+      cy.task('stubSmokerStatus', { person: placement.person, smokerStatus })
       cy.task('stubDietAndAllergy', { person: placement.person, dietAndAllergyResponse })
 
       const page = visitPage({ placement, caseDetail })
@@ -132,7 +132,7 @@ context('ResidentProfile', () => {
       page.shouldShowDietAndAllergyCard(dietAndAllergyResponse)
 
       AND('I should see the smoking status card')
-      page.shouldShowSmokingStatus(bookingDetails)
+      page.shouldShowSmokingStatus(smokerStatus)
 
       WHEN('I select the Mental health subtab')
       page.clickSideNav('Mental health')
@@ -353,7 +353,7 @@ context('ResidentProfile', () => {
       cy.task('stubAdjudications404', { person: placement.person })
       cy.task('stubPersonOffences404', { person: placement.person })
       cy.task('stubCsra404', { person: placement.person })
-      cy.task('stubBookingDetails404', { person: placement.person })
+      cy.task('stubSmokerStatus404', { person: placement.person })
       cy.task('stubCaseDetail404', { person: placement.person })
       cy.task('stubDietAndAllergy404', { person: placement.person })
 
