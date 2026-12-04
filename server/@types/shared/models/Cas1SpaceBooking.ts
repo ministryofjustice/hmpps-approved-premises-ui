@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { ApprovedPremisesUser } from './ApprovedPremisesUser';
 import type { ApType } from './ApType';
-import type { Cas1ChangeRequestSummary } from './Cas1ChangeRequestSummary';
 import type { Cas1KeyWorkerAllocation } from './Cas1KeyWorkerAllocation';
 import type { Cas1SpaceBookingAction } from './Cas1SpaceBookingAction';
 import type { Cas1SpaceBookingCancellation } from './Cas1SpaceBookingCancellation';
@@ -44,11 +43,6 @@ export type Cas1SpaceBooking = {
     id: string;
     keyWorkerAllocation?: Cas1KeyWorkerAllocation;
     nonArrival?: Cas1SpaceBookingNonArrival;
-    /**
-     * Change requests were developed but never used
-     * @deprecated
-     */
-    openChangeRequests: Array<Cas1ChangeRequestSummary>;
     otherBookingsInPremisesForCrn: Array<Cas1SpaceBookingDates>;
     person: (FullPerson | RestrictedPerson | UnknownPerson);
     placementRequestApType?: ApType;

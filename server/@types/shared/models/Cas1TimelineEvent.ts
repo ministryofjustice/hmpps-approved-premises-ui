@@ -6,8 +6,6 @@ import type { Cas1ApplicationExpiredManuallyPayload } from './Cas1ApplicationExp
 import type { Cas1BookingCancelledContentPayload } from './Cas1BookingCancelledContentPayload';
 import type { Cas1BookingChangedContentPayload } from './Cas1BookingChangedContentPayload';
 import type { Cas1BookingMadeContentPayload } from './Cas1BookingMadeContentPayload';
-import type { Cas1PlacementChangeRequestCreatedPayload } from './Cas1PlacementChangeRequestCreatedPayload';
-import type { Cas1PlacementChangeRequestRejectedPayload } from './Cas1PlacementChangeRequestRejectedPayload';
 import type { Cas1TimelineEventAssociatedUrl } from './Cas1TimelineEventAssociatedUrl';
 import type { Cas1TimelineEventType } from './Cas1TimelineEventType';
 import type { Cas1TriggerSourceType } from './Cas1TriggerSourceType';
@@ -21,7 +19,7 @@ export type Cas1TimelineEvent = {
     createdBySummary?: UserSummary;
     id: string;
     occurredAt: string;
-    payload?: (Cas1ApplicationExpiredManuallyPayload | Cas1BookingCancelledContentPayload | Cas1BookingChangedContentPayload | Cas1BookingMadeContentPayload | Cas1PlacementChangeRequestCreatedPayload | Cas1PlacementChangeRequestRejectedPayload);
+    payload?: (Cas1ApplicationExpiredManuallyPayload | Cas1BookingCancelledContentPayload | Cas1BookingChangedContentPayload | Cas1BookingMadeContentPayload);
     schemaVersion?: number;
     triggerSource?: Cas1TriggerSourceType;
     type: Cas1TimelineEventType;
