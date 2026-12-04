@@ -7,7 +7,6 @@ import { PlacementRequestService } from '../../../services'
 import {
   userDetailsFactory,
   cas1PlacementRequestDetailFactory,
-  cas1ChangeRequestSummaryFactory,
   cas1SpaceBookingSummaryFactory,
 } from '../../../testutils/factories'
 import { placementRequestSummaryList } from '../../../utils/placementRequests/placementRequestSummaryList'
@@ -50,9 +49,7 @@ describe('PlacementRequestsController', () => {
   describe('show', () => {
     it('should render the placement request template with a space booking', async () => {
       jest.spyOn(backLinks, 'getPageBackLink').mockReturnValue('/admin/cru-dashboard?status=unableToMatch&page=2')
-      const placementRequest = cas1PlacementRequestDetailFactory.build({
-        openChangeRequests: cas1ChangeRequestSummaryFactory.buildList(2),
-      })
+      const placementRequest = cas1PlacementRequestDetailFactory.build()
       placementRequestService.getPlacementRequest.mockResolvedValue(placementRequest)
 
       request.params.placementRequestId = placementRequest.id
@@ -61,7 +58,6 @@ describe('PlacementRequestsController', () => {
 
       expect(backLinks.getPageBackLink).toHaveBeenCalledWith('/admin/placement-requests/:placementRequestId', request, [
         '/admin/cru-dashboard',
-        '/admin/cru-dashboard/change-requests',
         '/admin/cru-dashboard/search',
       ])
       expect(response.render).toHaveBeenCalledWith('admin/placementRequests/show', {

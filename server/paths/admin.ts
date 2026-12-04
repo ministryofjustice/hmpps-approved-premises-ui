@@ -3,7 +3,6 @@ import { path } from 'static-path'
 const adminPath = path('/admin')
 const placementRequestsPath = adminPath.path('placement-requests')
 const placementRequestPath = placementRequestsPath.path(':placementRequestId')
-const changeRequestPath = placementRequestPath.path('change-requests/:changeRequestId')
 
 const userManagementPath = adminPath.path('user-management')
 
@@ -19,7 +18,6 @@ export default {
   admin: {
     cruDashboard: {
       index: cruDashboardPath,
-      changeRequests: cruDashboardPath.path('change-requests'),
       search: cruDashboardPath.path('search'),
       downloadOccupancyReport: cruDashboardPath.path('occupancy-report'),
     },
@@ -35,9 +33,6 @@ export default {
       withdrawal: {
         new: withdrawalPath.path('new'),
         create: withdrawalPath,
-      },
-      changeRequests: {
-        review: changeRequestPath.path('review'),
       },
       selectPlacement: placementRequestPath.path('select-placement'),
     },

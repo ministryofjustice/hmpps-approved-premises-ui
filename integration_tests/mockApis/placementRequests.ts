@@ -284,37 +284,4 @@ export default {
         }),
       },
     }),
-
-  stubPlacementAppealCreate: (placementRequestId: string) =>
-    stubFor({
-      request: {
-        method: 'POST',
-        urlPattern: paths.placementRequests.appeal({ placementRequestId }),
-      },
-      response: {
-        status: 200,
-      },
-    }),
-
-  stubPlannedTransferCreate: (placementRequestId: string) =>
-    stubFor({
-      request: {
-        method: 'POST',
-        urlPattern: paths.placementRequests.plannedTransfer({ placementRequestId }),
-      },
-      response: {
-        status: 200,
-      },
-    }),
-
-  stubRejectChangeRequest: (params: { placementRequestId: string; changeRequestId: string }) =>
-    stubFor({
-      request: {
-        method: 'PATCH',
-        urlPattern: paths.placementRequests.changeRequest(params),
-      },
-      response: {
-        status: 200,
-      },
-    }),
 }

@@ -2,7 +2,6 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { Cas1ChangeRequestType } from './Cas1ChangeRequestType';
 import type { Cas1KeyWorkerAllocation } from './Cas1KeyWorkerAllocation';
 import type { Cas1SpaceBookingStatus } from './Cas1SpaceBookingStatus';
 import type { Cas1SpaceCharacteristic } from './Cas1SpaceCharacteristic';
@@ -30,7 +29,6 @@ export type Cas1SpaceBookingSummary = {
     isCancelled: boolean;
     isNonArrival?: boolean;
     keyWorkerAllocation?: Cas1KeyWorkerAllocation;
-    openChangeRequestTypes: Array<Cas1ChangeRequestType>;
     person: (FullPersonSummary | RestrictedPersonSummary | UnknownPersonSummary);
     /**
      * @deprecated

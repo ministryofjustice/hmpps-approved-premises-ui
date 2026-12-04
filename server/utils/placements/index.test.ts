@@ -39,15 +39,10 @@ import { fullPersonFactory } from '../../testutils/factories/person'
 
 describe('placementUtils', () => {
   describe('placementStatusHtml', () => {
-    it('should return an appealRequested status', () => {
-      const placement = cas1SpaceBookingSummaryFactory.build({ openChangeRequestTypes: ['placementAppeal'] })
+    it('returns the placement status', () => {
+      const placement = cas1SpaceBookingSummaryFactory.upcoming().build()
       const expectedStatusText = statusTextMap[detailedStatus(placement)]
-      expect(placementStatusCell(placement)).toEqual({ html: `${expectedStatusText}<br/>Appeal requested` })
-    })
-    it('should return an transfer requested status', () => {
-      const placement = cas1SpaceBookingSummaryFactory.build({ openChangeRequestTypes: ['plannedTransfer'] })
-      const expectedStatusText = statusTextMap[detailedStatus(placement)]
-      expect(placementStatusCell(placement)).toEqual({ html: `${expectedStatusText}<br/>Transfer requested` })
+      expect(placementStatusCell(placement)).toEqual({ html: expectedStatusText })
     })
   })
 

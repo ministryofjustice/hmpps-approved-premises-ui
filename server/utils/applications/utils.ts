@@ -250,8 +250,6 @@ export const eventTypeTranslations: Record<Cas1TimelineEventType, string> = {
   request_for_placement_assessed: 'Request for placement assessed',
   application_timeline_note: 'Note added',
   match_request_withdrawn: 'Request for placement withdrawn',
-  placement_change_request_created: 'Placement change request created',
-  placement_change_request_rejected: 'Placement change request rejected',
 }
 
 const mapApplicationTimelineEventsForUi = (

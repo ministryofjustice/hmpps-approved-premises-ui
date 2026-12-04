@@ -1,5 +1,4 @@
 import {
-  Cas1ChangeRequestType,
   Cas1CurrentKeyWorker,
   Cas1SpaceBooking,
   Cas1SpaceBookingDates,
@@ -20,20 +19,9 @@ import { detailedStatus, statusTextMap } from './status'
 import { htmlCell, textCell } from '../tableUtils'
 import { apTypeLongLabels } from '../apTypeLabels'
 
-const changeRequestStatuses: Record<Cas1ChangeRequestType, string> = {
-  placementAppeal: 'Appeal requested',
-  plannedTransfer: 'Transfer requested',
-  placementExtension: 'Extension requested',
-}
-
-export const placementStatusCell = (placement: Cas1SpaceBookingSummary): TableCell => {
-  const statusElements: Array<string> = [
-    statusTextMap[detailedStatus(placement)],
-    ...placement.openChangeRequestTypes.map((requestType: Cas1ChangeRequestType) => changeRequestStatuses[requestType]),
-  ]
-
-  return { html: statusElements.join('<br/>') }
-}
+export const placementStatusCell = (placement: Cas1SpaceBookingSummary): TableCell => ({
+  html: statusTextMap[detailedStatus(placement)],
+})
 
 export const canonicalDates = (
   placement: Cas1SpaceBooking | Cas1SpaceBookingSummary | Cas1SpaceBookingShortSummary,
