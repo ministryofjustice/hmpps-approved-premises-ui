@@ -3,6 +3,17 @@ import { expect, Page } from '@playwright/test'
 type OasysTierProfile = 'A' | 'B' | 'C'
 type RiskScore = 'Low' | 'Medium' | 'High' | 'Very High'
 
+const dismissTierBasedOnRiskDialogIfPresent = async (page: Page) => {
+  const yesButton = page.locator('div[role="alertdialog"] #YES')
+  const dialogAppeared = await yesButton
+    .waitFor({ state: 'visible', timeout: 2_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (dialogAppeared) {
+    await yesButton.click()
+  }
+}
+
 const roshSummaryScoresByTier: Record<OasysTierProfile, Record<string, RiskScore>> = {
   A: {
     itm_SUM6_1_1: 'Very High',
@@ -93,6 +104,8 @@ export const completeRoSHSection10RoSHSummary = async (
 
   await page.keyboard.press('End')
   await page.click('input[value="Save"]')
+  await dismissTierBasedOnRiskDialogIfPresent(page)
   await page.click('input[value="Next"]')
+  await dismissTierBasedOnRiskDialogIfPresent(page)
   await expect(page.locator('#contextleft > h3')).toHaveText('Risk Management Plan (Layer 3)')
 }
