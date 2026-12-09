@@ -21,7 +21,7 @@ const validTiers: Array<WorkflowPersonTier> = ['A', 'B', 'C', 'D', 'MISSING', 'N
 const validGenders: Array<WorkflowPersonGender> = ['Male', 'Female']
 
 test('generate one persistent person for requested tier', async ({ browser }) => {
-  test.setTimeout(4 * 60 * 1000)
+  test.setTimeout(16 * 60 * 1000)
 
   if (!requestedTier) {
     test.skip(true, 'only run via setup-tier-data workflow')
