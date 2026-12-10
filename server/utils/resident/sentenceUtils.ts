@@ -3,7 +3,7 @@ import {
   Adjudication,
   Cas1OASysGroup,
   Licence,
-  CsraSummary,
+  Cas1CsraHistoryEntryDto,
   Person,
   FullPerson,
   ApConditions,
@@ -199,10 +199,10 @@ export const licenseCards = (licence: Licence, licenceResult: ApiOutcome): Array
   ].filter(Boolean)
 }
 
-export const csraRows = (csraSummaries: Array<CsraSummary>): Array<TableRow> => {
+export const csraRows = (csraHistory: Array<Cas1CsraHistoryEntryDto>): Array<TableRow> => {
   const showCsraFromDate = DateFormats.dateObjToIsoDate(subYears(new Date(), 3))
 
-  const sorted = csraSummaries.sort((s1, s2) => (s1.assessmentDate > s2.assessmentDate ? -1 : 1))
+  const sorted = csraHistory.sort((s1, s2) => (s2.assessmentDate ?? '').localeCompare(s1.assessmentDate ?? ''))
   const recent = sorted.filter(({ assessmentDate }) => assessmentDate > showCsraFromDate)
 
   const toShow = recent.length ? recent : sorted.slice(0, 1)
@@ -240,7 +240,7 @@ export const caseNoteBlock = (caseNotes: Array<PrisonCaseNote>): string =>
 export const prisonCards = ({
   adjudications,
   adjudicationResult,
-  csraSummaries,
+  csraHistory,
   csraResult,
   person,
   personResult,
@@ -249,7 +249,7 @@ export const prisonCards = ({
 }: {
   adjudications: Array<Adjudication>
   adjudicationResult: ApiOutcome
-  csraSummaries: Array<CsraSummary>
+  csraHistory: Array<Cas1CsraHistoryEntryDto>
   csraResult: ApiOutcome
   person: Person
   personResult: ApiOutcome
@@ -283,7 +283,7 @@ export const prisonCards = ({
               textCell('Classification'),
               textCell('Comment'),
             ],
-            rows: csraRows(csraSummaries || []),
+            rows: csraRows(csraHistory || []),
           }
         : undefined,
       html: csraError,

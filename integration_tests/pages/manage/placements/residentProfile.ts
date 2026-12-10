@@ -6,7 +6,7 @@ import {
   Cas1SpaceBooking,
   Cas1SpaceBookingShortSummary,
   CaseDetail,
-  CsraSummary,
+  Cas1CsraHistoryEntryDto,
   DietAndAllergyResponse,
   FullPerson,
   Licence,
@@ -197,13 +197,13 @@ export default class ResidentProfilePage extends Page {
 
   shouldShowPrisonInformation(
     adjudications: Array<Adjudication>,
-    csraSummaries: Array<CsraSummary>,
+    csraHistory: Array<Cas1CsraHistoryEntryDto>,
     person: Person,
     caseNotes: Array<PrisonCaseNote>,
   ) {
     const cards = prisonCards({
       adjudications,
-      csraSummaries,
+      csraHistory,
       person,
       caseNotes,
       adjudicationResult: 'success',

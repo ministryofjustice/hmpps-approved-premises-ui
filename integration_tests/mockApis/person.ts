@@ -11,7 +11,7 @@ import type {
   Cas1PersonalTimeline,
   Cas1SpaceBookingShortSummary,
   CaseDetail,
-  CsraSummary,
+  Cas1CsraHistoryEntryDto,
   DietAndAllergyResponse,
   Document,
   Licence,
@@ -149,16 +149,16 @@ export default {
       },
     }),
 
-  stubCsra: (args: { person: Person; csraSummaries: Array<CsraSummary> }) =>
+  stubCsra: (args: { person: Person; csraHistory: Array<Cas1CsraHistoryEntryDto> }) =>
     stubFor({
       request: {
         method: 'GET',
-        url: `/cas1/people/${args.person.crn}/csra-summaries`,
+        url: paths.people.csraHistory({ crn: args.person.crn }),
       },
       response: {
         status: 200,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-        jsonBody: args.csraSummaries,
+        jsonBody: args.csraHistory,
       },
     }),
 
@@ -166,7 +166,7 @@ export default {
     stubFor({
       request: {
         method: 'GET',
-        url: `/cas1/people/${args.person.crn}/csra-summaries`,
+        url: paths.people.csraHistory({ crn: args.person.crn }),
       },
       response: {
         status: 404,

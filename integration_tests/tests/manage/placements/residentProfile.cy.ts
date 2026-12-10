@@ -11,7 +11,7 @@ import {
   cas1SpaceBookingFactory,
   cas1SpaceBookingShortSummaryFactory,
   caseDetailFactory,
-  csraSummaryFactory,
+  csraHistoryEntryFactory,
   dietAndAllergyResponseFactory,
   licenceFactory,
   personFactory,
@@ -284,7 +284,7 @@ context('ResidentProfile', () => {
       oasysOffenceDetails.answers[0].answer = 'Details about the offence. '.repeat(100)
       const adjudications = adjudicationFactory.buildList(5)
       const licence = licenceFactory.build()
-      const csraSummaries = csraSummaryFactory.buildList(2)
+      const csraHistory = csraHistoryEntryFactory.buildList(2)
       const prisonCaseNotes = prisonCaseNotesFactory.buildList(3)
       const { placement } = setup()
       const { person } = placement
@@ -293,7 +293,7 @@ context('ResidentProfile', () => {
       cy.task('stubOasysGroup', { person, group: oasysOffenceDetails, suitabilityStrategy: 'allow_all' })
       cy.task('stubAdjudications', { person, adjudications })
       cy.task('stubLicence', { person, licence })
-      cy.task('stubCsra', { person, csraSummaries })
+      cy.task('stubCsra', { person, csraHistory })
       cy.task('stubPrisonCaseNotes', { person: placement.person, prisonCaseNotes })
       cy.task('stubFindPerson', { person })
 
@@ -323,7 +323,7 @@ context('ResidentProfile', () => {
       page.clickSideNav('Prison')
 
       THEN('I should see the prison cards')
-      page.shouldShowPrisonInformation(adjudications, csraSummaries, placement.person, prisonCaseNotes)
+      page.shouldShowPrisonInformation(adjudications, csraHistory, placement.person, prisonCaseNotes)
     })
 
     it('should show the drug and alcohol tab', () => {
