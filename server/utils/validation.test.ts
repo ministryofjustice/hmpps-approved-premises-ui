@@ -27,6 +27,11 @@ jest.mock('../i18n/en/errors.json', () => {
     departureDate: {
       conflict: 'This bedspace is not available for these dates',
     },
+    nested: {
+      field: {
+        empty: 'You must enter a nested field',
+      },
+    },
   }
 })
 jest.mock('./outOfServiceBedUtils')
@@ -160,6 +165,41 @@ describe('catchValidationErrorOrPropogate', () => {
 
     expect(() => catchValidationErrorOrPropogate(request, response, error, 'some/url')).toThrowError(
       'Cannot find a translation for an error at the path $.crn with the type invalid',
+    )
+  })
+
+  it('looks up translations for nested properties', () => {
+    const error = createMock<SanitisedError>({
+      data: { 'invalid-params': [{ propertyName: '$.nested.field', errorType: 'empty' }] },
+    })
+
+    catchValidationErrorOrPropogate(request, response, error, 'some/url')
+
+    expect(request.flash).toHaveBeenCalledWith('errors', {
+      nested_field: {
+        text: 'You must enter a nested field',
+        attributes: { 'data-cy-error-nested_field': true },
+      },
+    })
+  })
+
+  it('throws an error if the property resolves to a translation instead of an error lookup', () => {
+    const error = createMock<SanitisedError>({
+      data: { 'invalid-params': [{ propertyName: '$.crn.empty', errorType: 'invalid' }] },
+    })
+
+    expect(() => catchValidationErrorOrPropogate(request, response, error, 'some/url')).toThrowError(
+      'Cannot find a translation for an error at the path $.crn.empty',
+    )
+  })
+
+  it('throws an error if the error type does not resolve to a translation', () => {
+    const error = createMock<SanitisedError>({
+      data: { 'invalid-params': [{ propertyName: '$.nested', errorType: 'field' }] },
+    })
+
+    expect(() => catchValidationErrorOrPropogate(request, response, error, 'some/url')).toThrowError(
+      'Cannot find a translation for an error at the path $.nested with the type field',
     )
   })
 })
