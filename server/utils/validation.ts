@@ -150,16 +150,19 @@ export const generateErrorMessages = (errors: Record<string, string>): ErrorMess
   }, {})
 }
 
-const errorText = (error: InvalidParams): ErrorSummary => {
-  const errors =
-    JSONPath({ json: errorLookup, path: error.propertyName, wrap: false }) ||
-    throwUndefinedError(`Cannot find a translation for an error at the path ${error.propertyName}`)
+const errorText = (error: InvalidParams): string => {
+  const errors = JSONPath({ json: errorLookup, path: error.propertyName, wrap: false })
 
-  const text =
-    errors[error.errorType] ||
-    throwUndefinedError(
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) {
+    return throwUndefinedError(`Cannot find a translation for an error at the path ${error.propertyName}`)
+  }
+
+  const text = (errors as Record<string, unknown>)[error.errorType]
+  if (typeof text !== 'string' || !text) {
+    return throwUndefinedError(
       `Cannot find a translation for an error at the path ${error.propertyName} with the type ${error.errorType}`,
     )
+  }
 
   return text
 }
