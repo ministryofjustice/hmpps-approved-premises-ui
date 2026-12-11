@@ -1,4 +1,11 @@
-import { Adjudication, Cas1OASysGroup, Licence, CsraSummary, Person, PrisonCaseNote } from '@approved-premises/api'
+import {
+  Adjudication,
+  Cas1OASysGroup,
+  Cas1CsraHistoryEntryDto,
+  Licence,
+  Person,
+  PrisonCaseNote,
+} from '@approved-premises/api'
 import { licenseCards, offencesTabCards, prisonCards } from './sentenceUtils'
 import { TabControllerParameters } from './TabControllerParameters'
 import { TabData } from '.'
@@ -42,10 +49,12 @@ export const sentencePrisonTabController = async ({
 }: TabControllerParameters): Promise<TabData> => {
   const {
     outcomes: [adjudicationResult, csraResult, personResult, caseNotesResult],
-    values: [adjudications, csraSummaries, person, caseNotes],
-  } = await settlePromisesWithOutcomes<[Array<Adjudication>, Array<CsraSummary>, Person, Array<PrisonCaseNote>]>([
+    values: [adjudications, csraHistory, person, caseNotes],
+  } = await settlePromisesWithOutcomes<
+    [Array<Adjudication>, Array<Cas1CsraHistoryEntryDto>, Person, Array<PrisonCaseNote>]
+  >([
     personService.getAdjudications(token, crn),
-    personService.csraSummaries(token, crn),
+    personService.csraHistory(token, crn),
     personService.findByCrn(token, crn),
     personService.getPrisonCaseNotes(token, crn),
   ])
@@ -53,7 +62,7 @@ export const sentencePrisonTabController = async ({
     subHeading: 'Prison',
     cardList: prisonCards({
       adjudications,
-      csraSummaries,
+      csraHistory,
       person,
       adjudicationResult,
       csraResult,

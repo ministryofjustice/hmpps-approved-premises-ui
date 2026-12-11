@@ -20,7 +20,7 @@ import {
   cas1OASysMetadataFactory,
   risksFactory,
   licenceFactory,
-  csraSummaryFactory,
+  csraHistoryEntryFactory,
   caseDetailFactory,
   dietAndAllergyResponseFactory,
 } from '../testutils/factories'
@@ -258,18 +258,18 @@ describe('PersonService', () => {
     })
   })
 
-  describe('csraSummaries', () => {
-    it('returns the CSRA summary list for a person', async () => {
-      const csraSummaries = csraSummaryFactory.buildList(2)
+  describe('csraHistory', () => {
+    it('returns the CSRA history for a person', async () => {
+      const csraHistory = csraHistoryEntryFactory.buildList(2)
 
-      personClient.csraSummaries.mockResolvedValue(csraSummaries)
+      personClient.csraHistory.mockResolvedValue(csraHistory)
 
-      const result = await service.csraSummaries(token, crn)
+      const result = await service.csraHistory(token, crn)
 
-      expect(result).toEqual(csraSummaries)
+      expect(result).toEqual(csraHistory)
 
       expect(personClientFactory).toHaveBeenCalledWith(token)
-      expect(personClient.csraSummaries).toHaveBeenCalledWith(crn)
+      expect(personClient.csraHistory).toHaveBeenCalledWith(crn)
     })
   })
 

@@ -92,7 +92,7 @@ import cas1AuthorisedPlacementPeriodFactory from './cas1AuthorisedPlacementPerio
 import cas1CurrentKeyworkerFactory from './cas1CurrentKeyworker'
 import caseDetailFactory, { registrationFactory } from './caseDetail'
 import licenceFactory from './licence'
-import csraSummaryFactory from './csraSummary'
+import csraHistoryEntryFactory from './csraHistoryEntry'
 import offenceFactory from './offence'
 import dietAndAllergyResponseFactory from './dietAndAllergyResponse'
 import tierDtoFactory from './tierDto'
@@ -198,7 +198,7 @@ export {
   cas1PremisesNewLocalRestrictionFactory,
   cas1CurrentKeyworkerFactory,
   licenceFactory,
-  csraSummaryFactory,
+  csraHistoryEntryFactory,
   offenceFactory,
   dietAndAllergyResponseFactory,
   registrationFactory,

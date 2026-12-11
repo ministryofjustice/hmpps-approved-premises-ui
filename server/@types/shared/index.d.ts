@@ -61,6 +61,7 @@ export type { Cas1BookingChangedContentPayload } from './models/Cas1BookingChang
 export type { Cas1BookingMadeContentPayload } from './models/Cas1BookingMadeContentPayload';
 export type { Cas1ClarificationNote } from './models/Cas1ClarificationNote';
 export type { Cas1CreateApplicationOutcome } from './models/Cas1CreateApplicationOutcome';
+export type { Cas1CsraHistoryEntryDto } from './models/Cas1CsraHistoryEntryDto';
 export type { Cas1CruManagementArea } from './models/Cas1CruManagementArea';
 export type { Cas1CurrentKeyWorker } from './models/Cas1CurrentKeyWorker';
 export type { Cas1ExpireApplicationReason } from './models/Cas1ExpireApplicationReason';

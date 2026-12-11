@@ -170,7 +170,7 @@ export default {
     riskProfile: cas1Person.path('risk-profile'),
     spaceBookings: cas1Person.path('space-bookings'),
     licenceDetails: cas1Person.path('licence-details'),
-    csraSummaries: cas1Person.path('csra-summaries'),
+    csraHistory: cas1Person.path('csra-history'),
     smokerStatus: cas1Person.path('smoker-status'),
     caseDetail: cas1Person.path('case-detail'),
     dietAndAllergy: cas1Person.path('diet-and-allergy-details'),

@@ -6,7 +6,7 @@ import {
   adjudicationFactory,
   cas1OasysGroupFactory,
   licenceFactory,
-  csraSummaryFactory,
+  csraHistoryEntryFactory,
   cas1SpaceBookingFactory,
   prisonCaseNotesFactory,
   caseDetailFactory,
@@ -85,11 +85,11 @@ describe('sentenceTabController', () => {
   describe('sentencePrisonTabController', () => {
     it('should render the prison side-tab', async () => {
       const adjudications: Array<Adjudication> = adjudicationFactory.buildList(2)
-      const csraSummaries = csraSummaryFactory.buildList(3)
+      const csraHistory = csraHistoryEntryFactory.buildList(3)
       const caseNotes = prisonCaseNotesFactory.buildList(2)
 
       personService.getAdjudications.mockResolvedValue(adjudications)
-      personService.csraSummaries.mockResolvedValue(csraSummaries)
+      personService.csraHistory.mockResolvedValue(csraHistory)
       personService.findByCrn.mockResolvedValue(person)
       personService.getPrisonCaseNotes.mockResolvedValue(caseNotes)
 
@@ -101,7 +101,7 @@ describe('sentenceTabController', () => {
       })
       expect(sentenceUtils.prisonCards).toHaveBeenCalledWith({
         adjudications,
-        csraSummaries,
+        csraHistory,
         person,
         caseNotes,
         adjudicationResult: 'success',
@@ -110,14 +110,14 @@ describe('sentenceTabController', () => {
         caseNotesResult: 'success',
       })
       expect(personService.getAdjudications).toHaveBeenCalledWith(token, crn)
-      expect(personService.csraSummaries).toHaveBeenCalledWith(token, crn)
+      expect(personService.csraHistory).toHaveBeenCalledWith(token, crn)
       expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
       expect(personService.getPrisonCaseNotes).toHaveBeenCalledWith(token, crn)
     })
 
     it('should render the prison side-tab when adjudication call returns 404', async () => {
       personService.getAdjudications.mockImplementation(mockService404)
-      personService.csraSummaries.mockImplementation(mockService404)
+      personService.csraHistory.mockImplementation(mockService404)
       personService.findByCrn.mockImplementation(mockService404)
       personService.getPrisonCaseNotes.mockImplementation(mockService404)
 
@@ -130,7 +130,7 @@ describe('sentenceTabController', () => {
 
       expect(sentenceUtils.prisonCards).toHaveBeenCalledWith({
         adjudications: undefined,
-        csraSummaries: undefined,
+        csraHistory: undefined,
         person: undefined,
         caseNotes: undefined,
         adjudicationResult: 'notFound',
@@ -139,7 +139,7 @@ describe('sentenceTabController', () => {
         caseNotesResult: 'notFound',
       })
       expect(personService.getAdjudications).toHaveBeenCalledWith(token, crn)
-      expect(personService.csraSummaries).toHaveBeenCalledWith(token, crn)
+      expect(personService.csraHistory).toHaveBeenCalledWith(token, crn)
       expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
       expect(personService.getPrisonCaseNotes).toHaveBeenCalledWith(token, crn)
     })

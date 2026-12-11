@@ -8,7 +8,7 @@ import type {
   Cas1PersonalTimeline,
   Cas1SpaceBookingShortSummary,
   Licence,
-  CsraSummary,
+  Cas1CsraHistoryEntryDto,
   Person,
   PersonAcctAlert,
   PersonRisks,
@@ -91,8 +91,8 @@ export default class PersonService {
     return this.personClientFactory(token).riskProfile(crn)
   }
 
-  async csraSummaries(token: string, crn: string): Promise<Array<CsraSummary>> {
-    return this.personClientFactory(token).csraSummaries(crn)
+  async csraHistory(token: string, crn: string): Promise<Array<Cas1CsraHistoryEntryDto>> {
+    return this.personClientFactory(token).csraHistory(crn)
   }
 
   async getDocument(token: string, crn: string, documentId: string, response: Response): Promise<void> {

@@ -1,5 +1,5 @@
 import { render } from 'nunjucks'
-import { Adjudication, CsraSummary } from '@approved-premises/api'
+import { Adjudication, Cas1CsraHistoryEntryDto } from '@approved-premises/api'
 import { subYears } from 'date-fns'
 import { CsraClassification, csraClassificationMapping, ResidentProfileSubTab } from './index'
 import {
@@ -18,7 +18,7 @@ import {
   cas1OasysGroupFactory,
   cas1SpaceBookingFactory,
   caseDetailFactory,
-  csraSummaryFactory,
+  csraHistoryEntryFactory,
   licenceFactory,
   offenceFactory,
   prisonCaseNotesFactory,
@@ -242,38 +242,47 @@ describe('sentence', () => {
   })
 
   describe('csraRows', () => {
-    const expectedSummary = (summary: CsraSummary) => [
+    const expectedSummary = (summary: Cas1CsraHistoryEntryDto) => [
       { text: DateFormats.isoDateToUIDate(summary.assessmentDate, { format: 'short' }) },
       { text: csraClassificationMapping[summary.classificationCode as CsraClassification] },
       { text: summary.assessmentComment },
     ]
 
-    const subtractYears = (csraSummaries: Array<CsraSummary>): Array<CsraSummary> =>
-      csraSummaries.map(summary => ({
+    const subtractYears = (csraHistory: Array<Cas1CsraHistoryEntryDto>): Array<Cas1CsraHistoryEntryDto> =>
+      csraHistory.map(summary => ({
         ...summary,
         assessmentDate: DateFormats.dateObjToIsoDate(subYears(summary.assessmentDate, 3)),
       }))
 
-    const orderByDate = (a: CsraSummary, b: CsraSummary) => (a.assessmentDate > b.assessmentDate ? -1 : 1)
+    const orderByDate = (a: Cas1CsraHistoryEntryDto, b: Cas1CsraHistoryEntryDto) =>
+      a.assessmentDate > b.assessmentDate ? -1 : 1
 
     it('should render a csra row', () => {
-      const csraSummaries = csraSummaryFactory.buildList(2)
-      expect(csraRows(csraSummaries)).toEqual(csraSummaries.map(expectedSummary))
+      const csraHistory = csraHistoryEntryFactory.buildList(2)
+      expect(csraRows(csraHistory)).toEqual(csraHistory.map(expectedSummary))
     })
 
     it('should chop off any assessments that are older than three years', () => {
-      const oldAssessments = subtractYears(csraSummaryFactory.buildList(3))
-      const newAssessments = csraSummaryFactory.buildList(5)
+      const oldAssessments = subtractYears(csraHistoryEntryFactory.buildList(3))
+      const newAssessments = csraHistoryEntryFactory.buildList(5)
       const rows = csraRows([...oldAssessments, ...newAssessments])
       expect(rows).toHaveLength(5)
       expect(rows).toEqual(newAssessments.sort(orderByDate).map(expectedSummary))
     })
 
     it('should render the most recent if all are older than three years', () => {
-      const oldAssessments = subtractYears(csraSummaryFactory.buildList(5))
+      const oldAssessments = subtractYears(csraHistoryEntryFactory.buildList(5))
       const rows = csraRows(oldAssessments)
       expect(rows).toHaveLength(1)
       expect(rows[0]).toEqual(expectedSummary(oldAssessments.sort(orderByDate)[0]))
+    })
+
+    it('should sort entries without an assessment date last', () => {
+      const undated = csraHistoryEntryFactory.build({ assessmentDate: undefined })
+      const [dated] = subtractYears(csraHistoryEntryFactory.buildList(1))
+      const rows = csraRows([undated, dated])
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toEqual(expectedSummary(dated))
     })
   })
 
@@ -408,14 +417,14 @@ describe('sentence', () => {
 
     describe('prisonCards', () => {
       const adjudications: Array<Adjudication> = adjudicationFactory.buildList(2)
-      const csraSummaries = csraSummaryFactory.buildList(2)
+      const csraHistory = csraHistoryEntryFactory.buildList(2)
       const fullPerson = fullPersonFactory.build()
       const caseNotes = prisonCaseNotesFactory.buildList(2)
 
       const success: ApiOutcome = 'success'
       const parameters = {
         adjudications,
-        csraSummaries,
+        csraHistory,
         person: fullPerson,
         caseNotes,
         adjudicationResult: success,

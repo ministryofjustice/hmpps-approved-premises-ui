@@ -38,9 +38,14 @@ export type ResidentProfileSubTab =
   | 'prison'
   | 'contacts'
 
-export type CsraClassification = 'STANDARD' | 'HI'
+export type CsraClassification = 'STANDARD' | 'HIGH' | 'HIGH_GENERAL' | 'HIGH_SPECIFIC'
 
-export const csraClassificationMapping: Record<CsraClassification, string> = { STANDARD: 'Standard', HI: 'High' }
+export const csraClassificationMapping: Record<CsraClassification, string> = {
+  STANDARD: 'Standard',
+  HIGH: 'High',
+  HIGH_GENERAL: 'High',
+  HIGH_SPECIFIC: 'High',
+}
 
 export type ResidentHeader = {
   name: string

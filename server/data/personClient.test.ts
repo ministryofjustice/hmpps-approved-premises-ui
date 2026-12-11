@@ -13,7 +13,7 @@ import {
   cas1OasysGroupFactory,
   cas1OASysMetadataFactory,
   licenceFactory,
-  csraSummaryFactory,
+  csraHistoryEntryFactory,
   personFactory,
   prisonCaseNotesFactory,
   risksFactory,
@@ -353,27 +353,27 @@ describeCas1NamespaceClient('cas1PersonClient', provider => {
     })
   })
 
-  describe('csraSummaries', () => {
-    it('calls the API with CRN and retrieves a list of CSRA summaries', async () => {
-      const csraSummaries = csraSummaryFactory.buildList(2)
+  describe('csraHistory', () => {
+    it('calls the API with CRN and retrieves the CSRA history', async () => {
+      const csraHistory = csraHistoryEntryFactory.buildList(2)
 
       await provider.addInteraction({
         state: 'Server is healthy',
-        uponReceiving: 'A request to get the CSRA summaries for a person',
+        uponReceiving: 'A request to get the CSRA history for a person',
         withRequest: {
           method: 'GET',
-          path: paths.people.csraSummaries({ crn }),
+          path: paths.people.csraHistory({ crn }),
           headers: {
             authorization: `Bearer ${token}`,
           },
         },
         willRespondWith: {
           status: 200,
-          body: csraSummaries,
+          body: csraHistory,
         },
       })
 
-      await personClient.csraSummaries(crn)
+      await personClient.csraHistory(crn)
     })
   })
 
