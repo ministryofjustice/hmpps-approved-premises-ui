@@ -69,6 +69,11 @@ export default {
       'CAS3_START_LINK',
       'https://transitional-accommodation-dev.hmpps.service.justice.gov.uk/referrals/start',
     ),
+    findAndManageAccommodationUrl: get(
+      'FIND_AND_MANAGE_ACCOMMODATION_URL',
+      'http://localhost:3000',
+      requiredInProduction,
+    ),
   },
   environment: process.env.ENVIRONMENT || 'local',
   isProduction: process.env.ENVIRONMENT === 'prod',

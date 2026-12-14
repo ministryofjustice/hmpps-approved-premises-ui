@@ -110,6 +110,7 @@ export default class ApplicationService {
     userInput?: Record<string, unknown>,
   ): Promise<TasklistPage> {
     const application = await this.findApplication(request.user.token, request.params.id)
+    console.log('****. application data',application.data)
     const body = getBody(Page, application, request, userInput)
 
     return Page.initialize
@@ -132,6 +133,15 @@ export default class ApplicationService {
 
       await client.update(application.id, await getApplicationUpdateData(updatedApplication))
     }
+  }
+
+  async initializeData(data:unknown, request:Request, id:string) {
+    const application = await this.findApplication(request.user.token, id)
+
+    const client = this.applicationClientFactory(request.user.token)
+    application.data = data
+
+    await client.update(application.id, await getApplicationUpdateData(application))
   }
 
   async submit(token: string, application: Application) {

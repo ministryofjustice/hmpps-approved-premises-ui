@@ -569,12 +569,15 @@ export type TransferFormData = Partial<
   notes?: string
 }
 
+export type ApplicationContext = 'cas' | 'fama' | 'fama-override'
+
 export type MultiPageFormData = {
   departures?: Record<Cas1SpaceBooking['id'], DepartureFormData>
   spaceSearch?: Record<PlacementRequestDetail['id'], SpaceSearchFormData>
   transfers?: Record<Cas1SpaceBooking['id'], TransferFormData>
   nationalSpaceSearch?: Record<string, NationalSpaceSearchFormData>
   residenceTaskData?: Record<Cas1SpaceBooking['id'], TaskData>
+  applicationCreationContext?: Record<'creationContext',CreationContext>
 }
 
 export type DateRange = {

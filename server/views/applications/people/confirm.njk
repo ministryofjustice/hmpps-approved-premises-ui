@@ -8,13 +8,12 @@
 
 {% set pageTitle = applicationName + " - " + pageHeading %}
 {% set mainClasses = "app-container govuk-body" %}
-{% set nomsNumber = nomsNumber if nomsNumber else
-  "" %}
+{% set nomsNumber = nomsNumber if nomsNumber else "" %}
 
 {% block beforeContent %}
   {{ govukBackLink({
     text: "Back",
-    href: paths.applications.new()
+    href: backLink
   }) }}
 {% endblock %}
 
@@ -22,6 +21,22 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+      {% if applicationContext !== "cas" %}
+        <p class="govuk-body">CAS1 is accommodation with a public protection focus for higher-risk offenders.</p>
+        <h2 class="govuk-heading-s">Before you start</h2>
+
+        <p class="govuk-body">The most recent OASys assessment will be imported into the application.</p>
+
+        <p class="govuk-body">You need to check if the assessment:
+            <ul class="govuk-list govuk-list--bullet">
+                <li>is up to date</li>
+                <li>has a complete or locked incomplete status</li>
+            </ul>
+        </p>
+
+        <h2 class="govuk-heading-m">{{ secondaryHeading }}</h2>
+      {% endif %}
+
       <p class="govuk-body">
         Taken from NDelius, <strong>{{ date }}</strong>
       </p>
@@ -48,16 +63,23 @@
       {% endif %}
 
       <p class="govuk-body">If these details are wrong, update this case in NDelius before you start.</p>
-      <p class="govuk-body">If you've entered the wrong CRN, go back to the CRN screen.</p>
+
+      {% if applicationContext === "cas" %}
+        <p class="govuk-body">If you've entered the wrong CRN, go back to the CRN screen.</p>
+      {% endif %}
 
       {{ govukButton({
           text: "Save and continue",
-          href: paths.applications.people.eligibilityCheck({ crn: person.crn }),
+          href: continueLink,
           preventDoubleClick: true
       }) }}
 
       <p class="govuk-body">
-        <a href="{{ paths.applications.new() }}"> Back to CRN screen </a>
+        {% if applicationContext === "cas" %}
+            <a href="{{ backLink }}"> Back to CRN screen </a>
+        {% else %}
+            Back to <a href="{{ backLink }}"> Find and manage accommodation </a>
+        {% endif %}
       </p>
     </div>
   </div>
