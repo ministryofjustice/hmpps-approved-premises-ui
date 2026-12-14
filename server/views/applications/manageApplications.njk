@@ -12,7 +12,7 @@
 {% block beforeContent %}
     {{ govukBackLink({
         text: "Back",
-        href: paths.applications.new()
+        href: backLink
     }) }}
 {% endblock %}
 
@@ -98,7 +98,7 @@
     </div>
 
     <p class="govuk-body">
-        <a href="{{ paths.applications.new() }}">Back to application homepage</a>
+        <a href="{{ backLink }}">Back to application homepage</a>
     </p>
 
 {% endblock %}

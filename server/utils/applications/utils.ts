@@ -1,4 +1,5 @@
 import type {
+  ApplicationContext,
   ApplicationType,
   GroupedApplications,
   PageResponse,
@@ -196,14 +197,27 @@ const isInapplicable = (application: Application): boolean => {
   return exceptionalCase === 'no' || (exceptionalCase === 'yes' && agreedCaseWithManager === 'no')
 }
 
-const firstPageOfApplicationJourney = (applicationId: string, person: Person) => {
+const firstPageOfApplicationJourney = (
+  applicationId: string,
+  person: Person,
+  applicationContext: ApplicationContext,
+) => {
   if (!isFullPerson(person)) throw new RestrictedPersonError((person as RestrictedPerson).crn)
 
   if (!person?.tier) {
     return paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'enter-risk-level' })
   }
 
-  if (!isApplicableTierDto(person)) {
+  // TODO: hook the new override pages in here
+  if (applicationContext === 'fama-override') {
+    return paths.applications.pages.show({
+      id: applicationId,
+      task: 'basic-information',
+      page: 'fama-override-details',
+    })
+  }
+
+  if (!isApplicableTierDto(person) && !(applicationContext === 'fama')) {
     return paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'is-exceptional-case' })
   }
 
@@ -431,6 +445,15 @@ const externalLinks = (referredBy: string) => {
   }
 }
 
+const startApplicationLink = (crn: string, applicationContext: string): string => {
+  const backlinkMap: Record<ApplicationContext, string> = {
+    cas: paths.applications.new({ crn }),
+    fama: paths.applications.startFama({ crn }),
+    'fama-override': paths.applications.startFamaOverride({ crn }),
+  }
+  return backlinkMap[applicationContext as ApplicationContext]
+}
+
 export {
   applicationTableRows,
   dashboardTableRows,
@@ -448,4 +471,5 @@ export {
   applicationSuitableStatuses,
   getApplicationTierValue,
   externalLinks,
+  startApplicationLink,
 }

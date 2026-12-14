@@ -11,7 +11,7 @@
 {% block beforeContent %}
     {{ govukBackLink({
         text: "Back",
-        href: paths.applications.new({ crn: person.crn })
+        href: backLink
     }) }}
 
 {% endblock %}
@@ -37,6 +37,7 @@
             <form action="{{ paths.applications.create() }}" method="post">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
                 <input type="hidden" name="crn" value="{{ person.crn }}" />
+                <input type="hidden" name="applicationContext" value="{{ applicationContext }}" />
 
                 {{ govukTable({
                     firstCellIsHeader: false,

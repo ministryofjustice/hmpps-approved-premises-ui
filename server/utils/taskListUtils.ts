@@ -21,7 +21,11 @@ export const taskLink = (
           page: firstPage || '',
         })
       : (task.id === 'basic-information' &&
-          firstPageOfApplicationJourney(applicationOrAssessment.id, applicationOrAssessment.person)) ||
+          firstPageOfApplicationJourney(
+            applicationOrAssessment.id,
+            applicationOrAssessment.person,
+            applicationOrAssessment.data?.applicationContext,
+          )) ||
         applyPaths.applications.pages.show({
           id: (applicationOrAssessment as Application).id,
           task: task.id,

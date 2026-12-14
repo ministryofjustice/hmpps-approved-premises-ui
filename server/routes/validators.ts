@@ -6,6 +6,7 @@ const validators: Validators = {
   key: /^[0-9A-Za-z-]+$/,
   crn: /^[A-Z][0-9]{6}$/,
   taskType: /^assessment|placement-application$/,
+  applicationContext: /^cas|fama|fama-override$/,
 }
 
 export const fieldValidators: Validators = {
@@ -23,4 +24,5 @@ export const fieldValidators: Validators = {
   appealId: validators.uuid,
   tab: validators.key,
   taskType: validators.taskType,
+  applicationContext: validators.applicationContext,
 }

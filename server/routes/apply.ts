@@ -38,15 +38,24 @@ export default function routes(controllers: Controllers, router: Router): Router
   post(paths.applications.create.pattern, applicationsController.create(), {
     auditEvent: 'CREATE_APPLICATION',
   })
+
+  get(paths.applications.startFama.pattern, applicationsController.new(), { auditEvent: 'NEW_FAMA_APPLICATION' })
+
+  get(paths.applications.startFamaOverride.pattern, applicationsController.new(true), {
+    auditEvent: 'NEW_FAMA_APPLICATION_OVERRIDE',
+  })
+
+  get(paths.applications.people.selectOffence.pattern, offencesController.selectOffence(), {
+    auditEvent: 'SELECT_OFFENCE',
+  })
+  get(paths.applications.people.manageApplications.pattern, applicationsController.manageApplications(), {
+    auditEvent: 'MANAGE_APPLICATIONS',
+  })
   post(paths.applications.submission.pattern, applicationsController.submit(), { auditEvent: 'SUBMIT_APPLICATION' })
 
   post(paths.applications.people.find.pattern, peopleController.find(), {
     auditEvent: 'APPLY_FIND_PERSON',
     auditBodyParams: ['crn'],
-  })
-
-  get(paths.applications.people.manageApplications.pattern, applicationsController.manageApplications(), {
-    auditEvent: 'MANAGE_APPLICATIONS',
   })
 
   get(paths.applications.people.eligibilityCheck.pattern, applicationsController.eligibilityCheck(), {
@@ -55,10 +64,6 @@ export default function routes(controllers: Controllers, router: Router): Router
 
   get(paths.applications.people.cas2Option.pattern, applicationsController.cas2Option(), {
     auditEvent: 'CAS2_OPTION',
-  })
-
-  get(paths.applications.people.selectOffence.pattern, offencesController.selectOffence(), {
-    auditEvent: 'SELECT_OFFENCE',
   })
 
   // Withdrawals

@@ -23,6 +23,7 @@ import RelevantDates from './relevantDates'
 import ManagedByMappa from './managedByMappa'
 import { Task } from '../../../utils/decorators'
 import CaseManagerInformation from './caseManagerInformation'
+import FamaOverrideDetails from './famaOverrideDetails'
 
 @Task({
   name: 'Basic Information',
@@ -30,6 +31,7 @@ import CaseManagerInformation from './caseManagerInformation'
   pages: [
     EnterRiskLevel,
     IsExceptionalCase,
+    FamaOverrideDetails,
     ConfirmYourDetails,
     CaseManagerInformation,
     IsPersonTransgender,
