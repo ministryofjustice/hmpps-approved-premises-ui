@@ -214,17 +214,17 @@ const firstPageOfApplicationJourney = (
     return paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'enter-risk-level' })
   }
 
-  if (!isApplicableTierDto(person) && !(applicationContext === 'fama')) {
-    return paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'is-exceptional-case' })
-  }
-
   // TODO: hook the new override pages in here
   if (applicationContext === 'fama-override') {
     return paths.applications.pages.show({
       id: applicationId,
       task: 'basic-information',
-      page: 'is-exceptional-case',
+      page: 'fama-override-details',
     })
+  }
+
+  if (!isApplicableTierDto(person) && !(applicationContext === 'fama')) {
+    return paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'is-exceptional-case' })
   }
 
   return paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'confirm-your-details' })

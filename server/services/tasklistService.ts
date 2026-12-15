@@ -1,5 +1,13 @@
 import { Cas1Application as Application, Cas1Assessment as Assessment } from '@approved-premises/api'
-import { FormSections, JourneyType, TaskNames, TaskStatus, TaskWithStatus, UiTask } from '@approved-premises/ui'
+import {
+  ApplicationContext,
+  FormSections,
+  JourneyType,
+  TaskNames,
+  TaskStatus,
+  TaskWithStatus,
+  UiTask,
+} from '@approved-premises/ui'
 import getSections from '../utils/assessments/getSections'
 import Apply from '../form-pages/apply'
 import PreArrival from '../form-pages/residence/pre-arrival'
@@ -11,6 +19,8 @@ export default class TasklistService {
   taskStatuses: Record<string, TaskStatus>
 
   formSections: FormSections
+
+  applicationContext: ApplicationContext
 
   constructor(
     private readonly applicationOrAssessment: Application | Assessment,
@@ -70,8 +80,17 @@ export default class TasklistService {
   addStatusToTask(task: UiTask): TaskWithStatus {
     const status = this.taskStatuses[task.id]
     const withStatus: TaskWithStatus = { ...task, status }
-    const linkHtml: string = taskLinkHtml(withStatus, this.applicationOrAssessment, this.taskPathRoot)
-    const link: string = taskLink(withStatus, this.applicationOrAssessment, this.taskPathRoot)
+
+    const linkHtml: string = taskLinkHtml(
+      withStatus,
+      this.applicationOrAssessment,
+      this.taskPathRoot,
+    )
+    const link: string = taskLink(
+      withStatus,
+      this.applicationOrAssessment,
+      this.taskPathRoot,
+    )
     const tagHtml = new TaskListStatusTag(status, task.id).html()
     return { ...withStatus, link, linkHtml, tagHtml }
   }
