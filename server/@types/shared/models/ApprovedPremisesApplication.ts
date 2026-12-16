@@ -39,6 +39,8 @@ export type ApprovedPremisesApplication = (Application & {
     isWomensApplication?: boolean;
     licenceExpiryDate?: string;
     personStatusOnSubmission?: PersonStatus;
+    referralContext?: string;
+    referredBy?: string;
     releaseType?: ReleaseTypeOption;
     /**
      * Contains ROSH Risks, Tier, Risk Flags and MAPPA captured when the application was created

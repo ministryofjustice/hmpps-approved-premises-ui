@@ -5,6 +5,7 @@
 import type { ApType } from './ApType';
 import type { Cas1ApplicationTimelinessCategory } from './Cas1ApplicationTimelinessCategory';
 import type { Cas1ApplicationUserDetails } from './Cas1ApplicationUserDetails';
+import type { Cas1EligibilityOverrideDto } from './Cas1EligibilityOverrideDto';
 import type { Cas1RequestedPlacementPeriod } from './Cas1RequestedPlacementPeriod';
 import type { ReleaseTypeOption } from './ReleaseTypeOption';
 import type { SentenceTypeOption } from './SentenceTypeOption';
@@ -19,18 +20,14 @@ export type SubmitApprovedPremisesApplication = {
     calculatedPlacementDuration?: number;
     caseManagerIsNotApplicant?: boolean;
     caseManagerUserDetails?: Cas1ApplicationUserDetails;
-    /**
-     * noticeType should be used to indicate if this an emergency application
-     * @deprecated
-     */
-    isEmergencyApplication?: boolean;
+    eligibilityOverride?: Cas1EligibilityOverrideDto;
     /**
      * If true this is an exceptional application (The case does not meet the CAS1 eligibility criteria, but a senior manager has agreed that the application can proceed)
      */
     isExceptional?: boolean;
     isWomensApplication?: boolean;
     licenseExpiryDate?: string;
-    noticeType?: Cas1ApplicationTimelinessCategory;
+    noticeType: Cas1ApplicationTimelinessCategory;
     reasonForShortNotice?: string;
     reasonForShortNoticeOther?: string;
     releaseType: ReleaseTypeOption;

@@ -2,9 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type ProfileInformation = {
-    question?: string;
-    resultValue?: string;
-    type: string;
+export type Cas1ExternalPremisesV2Dto = {
+    addressLine1: string;
+    addressLine2?: string;
+    postcode: string;
+    town?: string;
 };
 

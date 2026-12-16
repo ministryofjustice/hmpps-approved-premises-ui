@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { Cas1SpaceCharacteristic } from './Cas1SpaceCharacteristic';
 import type { Cas1TimelineEventContentPayload } from './Cas1TimelineEventContentPayload';
-import type { Cas1TimelineEventTransferInfo } from './Cas1TimelineEventTransferInfo';
 import type { NamedId } from './NamedId';
 export type Cas1BookingChangedContentPayload = (Cas1TimelineEventContentPayload & {
     characteristics?: Array<Cas1SpaceCharacteristic>;
@@ -27,7 +26,6 @@ export type Cas1BookingChangedContentPayload = (Cas1TimelineEventContentPayload 
      * This is deprecated, use the schema version information on the enclosing Cas1TimelineEvent
      */
     schemaVersion?: number;
-    transferredTo?: Cas1TimelineEventTransferInfo;
 } & {
     expectedArrival: string;
     expectedDeparture: string;

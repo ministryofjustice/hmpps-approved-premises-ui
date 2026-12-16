@@ -3,6 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type PlacementDates = {
+    /**
+     * Duration in days
+     */
     duration: number;
     expectedArrival: string;
 };
