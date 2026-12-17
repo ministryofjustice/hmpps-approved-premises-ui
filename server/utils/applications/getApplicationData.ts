@@ -72,7 +72,6 @@ const firstClassFields = <T>(
   const requestedPlacementPeriod: Cas1RequestedPlacementPeriod = arrival
     ? { arrival, duration: requestedPlacementDuration }
     : undefined
-  const isEmergencyApplication = noticeType === 'emergency'
   const apAreaId = retrieveQuestionResponse(application, ConfirmYourDetails, 'area')
   const { applicantUserDetails, caseManagerUserDetails, caseManagerIsNotApplicant } =
     applicantAndCaseManagerDetails(application)
@@ -88,7 +87,6 @@ const firstClassFields = <T>(
     situation,
     requestedPlacementDuration,
     requestedPlacementPeriod,
-    isEmergencyApplication,
     apAreaId,
     applicantUserDetails,
     caseManagerUserDetails,

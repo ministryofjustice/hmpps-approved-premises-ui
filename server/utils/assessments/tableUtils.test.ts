@@ -18,12 +18,15 @@ import { sortHeader } from '../sortHeader'
 import { linkTo } from '../utils'
 import { displayName } from '../personUtils'
 import { AssessmentStatusTag } from './statusTag'
+import { personSummaryFactory, restrictedPersonSummaryFactory } from '../../testutils/factories/person'
 
 jest.mock('../applications/arrivalDateFromApplication')
 
 describe('tableUtils', () => {
   const person = personFactory.build({ name: 'John Wayne' })
+  const personSummary = personSummaryFactory.build(person)
   const restrictedPerson = restrictedPersonFactory.build()
+  const restrictedPersonSummary = restrictedPersonSummaryFactory.build(restrictedPerson)
 
   describe('assessmentLink', () => {
     const assessment = assessmentSummaryFactory.build({
@@ -130,7 +133,7 @@ describe('tableUtils', () => {
   describe('awaitingAssessmentTableRows', () => {
     it('returns table rows for the assessments', () => {
       const assessment = assessmentSummaryFactory.build()
-      assessment.person = person
+      assessment.person = personSummary
       ;(arrivalDateFromApplication as jest.Mock).mockReturnValue('2022-01-01')
 
       expect(awaitingAssessmentTableRows([assessment])).toEqual([
@@ -148,7 +151,7 @@ describe('tableUtils', () => {
     it('returns table rows for the assessments for a RestrictedPerson', () => {
       const assessment = assessmentSummaryFactory.build({ status: 'awaiting_response' })
       ;(arrivalDateFromApplication as jest.Mock).mockReturnValue('2022-01-01')
-      assessment.person = restrictedPerson
+      assessment.person = restrictedPersonSummary
 
       expect(awaitingAssessmentTableRows([assessment])).toEqual([
         [restrictedPersonCell(assessment.person), emptyCell(), emptyCell(), emptyCell(), emptyCell(), emptyCell()],
@@ -164,7 +167,7 @@ describe('tableUtils', () => {
 
     it('returns table rows for the assessments for a FullPerson', () => {
       assessment = assessmentSummaryFactory.build({ status: 'awaiting_response' })
-      assessment.person = person
+      assessment.person = personSummary
       ;(arrivalDateFromApplication as jest.Mock).mockReturnValue('2022-01-01')
 
       expect(requestedFurtherInformationTableRows([assessment])).toEqual([
@@ -182,7 +185,7 @@ describe('tableUtils', () => {
 
     it('returns table rows for the assessments for a RestrictedPerson', () => {
       assessment = assessmentSummaryFactory.build({ status: 'awaiting_response' })
-      assessment.person = restrictedPerson
+      assessment.person = restrictedPersonSummary
       ;(arrivalDateFromApplication as jest.Mock).mockReturnValue('2022-01-01')
 
       expect(requestedFurtherInformationTableRows([assessment])).toEqual([
@@ -219,7 +222,7 @@ describe('tableUtils', () => {
 
     it('returns table rows for the assessments for a RestrictedPerson', () => {
       const assessment = assessmentSummaryFactory.build({ status: 'completed' })
-      assessment.person = restrictedPerson
+      assessment.person = restrictedPersonSummary
       ;(arrivalDateFromApplication as jest.Mock).mockReturnValue('2022-01-01')
 
       expect(completedTableRows([assessment])).toEqual([
