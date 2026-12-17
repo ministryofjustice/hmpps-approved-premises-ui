@@ -577,7 +577,7 @@ export type MultiPageFormData = {
   transfers?: Record<Cas1SpaceBooking['id'], TransferFormData>
   nationalSpaceSearch?: Record<string, NationalSpaceSearchFormData>
   residenceTaskData?: Record<Cas1SpaceBooking['id'], TaskData>
-  applicationCreationContext?: Record<'creationContext',CreationContext>
+  applicationCreationContext?: Record<'creationContext', CreationContext>
 }
 
 export type DateRange = {

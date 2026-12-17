@@ -225,11 +225,11 @@ export default class ApplicationsController {
     return async (req: Request, res: Response) => {
       const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
 
-      const { crn: famaCrn } = req.params || {}
+      const { crn: famaCrn } = req.params
 
       const famaContext: Partial<ApplicationContext> = famaOverride ? 'fama-override' : 'fama'
       const applicationContext: ApplicationContext = famaCrn ? famaContext : 'cas'
-      console.log('****. application context', applicationContext)
+
       const crnArr = [...req.flash('crn'), ...[famaCrn]].filter(Boolean)
 
       if (crnArr.length) {

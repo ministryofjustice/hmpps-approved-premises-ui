@@ -1,11 +1,16 @@
-import type { ObjectWithDateParts, TaskListErrors } from '@approved-premises/ui'
+import type { Divider, ObjectWithDateParts, RadioItemButton, TaskListErrors } from '@approved-premises/ui'
+import { Cas1Application as Application, FullPerson } from '@approved-premises/api'
+import { displayName } from '../../../../utils/personUtils'
 import { Page } from '../../../utils/decorators'
 
 import TasklistPage from '../../../tasklistPage'
+import { dateBodyProperties } from '../../../utils/dateBodyProperties'
+import { dateAndTimeInputsAreValidDates, DateFormats } from '../../../../utils/dateUtils'
+import { summaryListItem } from '../../../../utils/formUtils'
 
-export type ExceptionDetailsBody = {
+export type OverrideDetailsBody = ObjectWithDateParts<'approvalDate'> & {
   overrideReason: keyof typeof overrideReasons
-  agreementSummary: string
+  approvalSummary: string
   managerName: string
 }
 
@@ -16,12 +21,12 @@ const overrideReasons = {
   highProfile: 'High national media profile',
   wrongTier: 'Current tier does not reflect the public protection need',
   unavailableTier: 'RoSH or tier not available because they are unconvicted or awaiting sentence',
-  other: 'Other'
+  other: 'Other',
 }
 
 @Page({
   name: 'fama-override-details',
-  bodyProperties: ['overrideReason', 'agreementSummary', 'managerName'],
+  bodyProperties: ['overrideReason', 'approvalSummary', 'managerName', ...dateBodyProperties('approvalDate')],
   mergeBody: true,
 })
 export default class ExceptionDetails implements TasklistPage {
@@ -29,25 +34,37 @@ export default class ExceptionDetails implements TasklistPage {
 
   questions = {
     overrideReason: 'Why are you applying for a CAS1 placement?',
-    agreementSummary: 'Provide details to support the reasons for requesting this placement',
+    approvalSummary: 'Provide details to support the reasons for requesting this placement',
     managerName: 'Name of senior manager who approved the placement',
+    approvalDate: 'Date of approval',
   }
 
-  body: ExceptionDetailsBody
+  body: OverrideDetailsBody
 
-  constructor(_body: Partial<ExceptionDetailsBody>) {
+  constructor(
+    _body: Partial<OverrideDetailsBody>,
+    readonly application: Application,
+  ) {
     this.body = {
       overrideReason: _body.overrideReason,
-      agreementSummary: _body.agreementSummary,
+      approvalSummary: _body.approvalSummary,
       managerName: _body.managerName,
+      'approvalDate-year': _body['approvalDate-year'],
+      'approvalDate-month': _body['approvalDate-month'],
+      'approvalDate-day': _body['approvalDate-day'],
+      approvalDate: DateFormats.dateAndTimeInputsToIsoString(
+        _body as ObjectWithDateParts<'approvalDate'>,
+        'approvalDate',
+      ).approvalDate,
     }
   }
 
   response() {
     return {
       [this.questions.overrideReason]: this.body.overrideReason,
-      [this.questions.agreementSummary]: this.body.agreementSummary,
+      [this.questions.approvalSummary]: this.body.approvalSummary,
       [this.questions.managerName]: this.body.managerName,
+      [this.questions.approvalDate]: DateFormats.isoDateToUIDate(this.body.approvalDate),
     }
   }
 
@@ -63,25 +80,42 @@ export default class ExceptionDetails implements TasklistPage {
     const errors: TaskListErrors<this> = {}
 
     if (!this.body.overrideReason) {
-      errors.overrideReason = 'Select a reason for applying for a CAS placement'
+      errors.overrideReason = 'Select a reason for applying for a CAS1 placement'
     }
 
-    if (!this.body.agreementSummary) {
-      errors.agreementSummary = 'Enter details about selected reasons'
+    if (!this.body.approvalSummary) {
+      errors.approvalSummary = 'Enter details about selected reasons'
     }
 
     if (!this.body.managerName) {
       errors.managerName = "Enter senior manager's name"
     }
 
+    if (!this.body.approvalDate || !dateAndTimeInputsAreValidDates(this.body as OverrideDetailsBody, 'approvalDate')) {
+      errors.approvalDate = 'Enter a date of approval'
+    }
+
     return errors
   }
 
   items() {
-    return Object.entries(overrideReasons).map(([value, text]) => ({
+    const items: Array<RadioItemButton | Divider> = Object.entries(overrideReasons).map(([value, text]) => ({
       value,
       text,
       checked: this.body.overrideReason === value,
     }))
+    items.splice(-1, 0, { divider: 'or' })
+    return items
+  }
+
+  summaryList() {
+    const { person } = this.application as { person: FullPerson }
+    return {
+      rows: [
+        summaryListItem('Name', displayName(person)),
+        summaryListItem('Date of birth', DateFormats.isoDateToUIDate(person.dateOfBirth)),
+        summaryListItem('CRN', person.crn),
+      ],
+    }
   }
 }

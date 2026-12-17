@@ -27,10 +27,7 @@ export default class PagesController {
         const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
         const page = await this.applicationService.initializePage(Page, req, this.dataServices, userInput)
         res.render(viewPath(page, 'applications'), {
-          backLink: paths.applications.pages.show({ id: req.params.id,
-            task: taskName,
-            page: page.previous(),
-          }),
+          backLink: paths.applications.pages.show({ id: req.params.id, task: taskName, page: page.previous() }),
           formAction: `${paths.applications.pages.update({ id: req.params.id, task: taskName, page: page.name })}?_method=PUT`,
 
           applicationId: req.params.id, // TODO: remove once all layouts moved to shared
@@ -59,9 +56,7 @@ export default class PagesController {
         await this.applicationService.save(page, req)
         const next = page.next()
         if (next) {
-          res.redirect(
-            paths.applications.pages.show({ id: req.params.id, task: taskName, page: page.next() }),
-          )
+          res.redirect(paths.applications.pages.show({ id: req.params.id, task: taskName, page: page.next() }))
         } else {
           res.redirect(paths.applications.show({ id: req.params.id }))
         }

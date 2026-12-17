@@ -185,7 +185,7 @@ export default class ConfirmYourDetails implements TasklistPage {
     }
 
     const applicationContext = this.application.data?.applicationContext
-    if(['fama','fama-override'].includes(applicationContext)) {
+    if (['fama', 'fama-override'].includes(applicationContext)) {
       return applicationContext === 'fama-override' ? 'fama-override-details' : 'dashboard'
     }
     return isApplicableTierDto(this.application.person) ? 'dashboard' : 'exception-details'
