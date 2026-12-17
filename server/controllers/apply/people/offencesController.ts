@@ -1,5 +1,6 @@
 import type { Request, RequestHandler, Response } from 'express'
 
+import { ApplicationContext } from '@approved-premises/ui'
 import { ApplicationService, PersonService } from '../../../services'
 import { isFullPerson } from '../../../utils/personUtils'
 import { RestrictedPersonError } from '../../../utils/errors'
@@ -69,7 +70,7 @@ export default class OffencesController {
         errorSummary,
         person,
         offences,
-        backLink: startApplicationLink(crn, applicationContext),
+        ...startApplicationLink(crn, applicationContext as ApplicationContext),
         applicationContext,
       })
     }

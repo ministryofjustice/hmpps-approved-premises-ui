@@ -1,11 +1,13 @@
 import {
   ApType,
   Cas1ExpireApplicationReason,
+  Cas1NewApplication,
   SentenceTypeOption,
   SubmitApprovedPremisesApplication,
   WithdrawalReason,
 } from '@approved-premises/api'
 import { faker } from '@faker-js/faker'
+import { ApplicationContext } from '@approved-premises/ui'
 import ApplicationClient from './applicationClient'
 import config from '../config'
 import {
@@ -40,6 +42,17 @@ describeClient('ApplicationClient', provider => {
     it('should return an application when a crn is posted', async () => {
       const offence = activeOffenceFactory.build()
       const outcome = cas1CreateApplicationOutcomeFactory.build()
+      const applicationContext: ApplicationContext = faker.helpers.arrayElement(['cas', 'fama', 'fama-override'])
+      const username = 'user-name'
+
+      const body: Cas1NewApplication = {
+        crn,
+        convictionId: offence.convictionId,
+        deliusEventNumber: offence.deliusEventNumber,
+        offenceId: offence.offenceId,
+        referralContext: applicationContext,
+        referredBy: username,
+      }
 
       await provider.addInteraction({
         state: 'Server is healthy',
@@ -48,12 +61,7 @@ describeClient('ApplicationClient', provider => {
           method: 'POST',
           path: paths.applications.new.pattern,
           query: {},
-          body: {
-            crn,
-            convictionId: offence.convictionId,
-            deliusEventNumber: offence.deliusEventNumber,
-            offenceId: offence.offenceId,
-          },
+          body,
           headers: {
             authorization: `Bearer ${token}`,
           },
@@ -64,7 +72,7 @@ describeClient('ApplicationClient', provider => {
         },
       })
 
-      const result = await applicationClient.create(crn, offence)
+      const result = await applicationClient.create(crn, offence, applicationContext, username)
 
       expect(result).toEqual(outcome)
     })
@@ -77,6 +85,15 @@ describeClient('ApplicationClient', provider => {
       it('should request that the risks are skipped', async () => {
         const offence = activeOffenceFactory.build()
         const outcome = cas1CreateApplicationOutcomeFactory.build()
+        const applicationContext: ApplicationContext = faker.helpers.arrayElement(['cas', 'fama', 'fama-override'])
+
+        const body: Cas1NewApplication = {
+          crn,
+          convictionId: offence.convictionId,
+          deliusEventNumber: offence.deliusEventNumber,
+          offenceId: offence.offenceId,
+          referralContext: applicationContext,
+        }
 
         await provider.addInteraction({
           state: 'Server is healthy',
@@ -85,12 +102,7 @@ describeClient('ApplicationClient', provider => {
             method: 'POST',
             path: paths.applications.new.pattern,
             query: {},
-            body: {
-              crn,
-              convictionId: offence.convictionId,
-              deliusEventNumber: offence.deliusEventNumber,
-              offenceId: offence.offenceId,
-            },
+            body,
             headers: {
               authorization: `Bearer ${token}`,
             },
@@ -101,7 +113,7 @@ describeClient('ApplicationClient', provider => {
           },
         })
 
-        const result = await applicationClient.create(crn, offence)
+        const result = await applicationClient.create(crn, offence, applicationContext)
 
         expect(result).toEqual(outcome)
       })

@@ -22,7 +22,7 @@ import {
 import RestClient from './restClient'
 import config, { ApiConfig } from '../config'
 import paths from '../paths/api'
-import { ApplicationDashboardSearchOptions, PaginatedResponse } from '../@types/ui'
+import { ApplicationContext, ApplicationDashboardSearchOptions, PaginatedResponse } from '../@types/ui'
 import { normaliseCrn } from '../utils/normaliseCrn'
 
 export default class ApplicationClient {
@@ -38,13 +38,20 @@ export default class ApplicationClient {
     })
   }
 
-  async create(crn: string, activeOffence: ActiveOffence): Promise<Cas1CreateApplicationOutcome> {
+  async create(
+    crn: string,
+    activeOffence: ActiveOffence,
+    applicationContext: ApplicationContext,
+    userId?: string,
+  ): Promise<Cas1CreateApplicationOutcome> {
     const { convictionId, deliusEventNumber, offenceId } = activeOffence
     const data: Cas1NewApplication = {
       crn,
       convictionId,
       deliusEventNumber,
       offenceId,
+      referralContext: applicationContext,
+      referredBy: userId,
     }
     return this.restClient.post<Cas1CreateApplicationOutcome>({
       path: paths.applications.new.pattern,

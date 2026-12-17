@@ -133,7 +133,7 @@ describe('withdrawalsController', () => {
           '/admin/placement-requests/:placementRequestId',
           '/applications/:id',
           '/applications',
-          '/applications/people/:crn/manage-applications',
+          '/applications/people/:crn/:applicationContext/manage-applications',
         ])
       })
     })

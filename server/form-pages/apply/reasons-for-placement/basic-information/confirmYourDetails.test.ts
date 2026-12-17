@@ -169,6 +169,19 @@ describe('ConfirmYourDetails', () => {
         expect(new ConfirmYourDetails(body, application).previous()).toBe('dashboard')
         expect(isApplicableTierDto).toHaveBeenCalledWith(application.person)
       })
+
+      it('returns "fama-override-details" if the application context is fama-override', () => {
+        ;(isFullPerson as jest.MockedFunction<typeof isFullPerson>).mockReturnValue(true)
+        const overridenApplication = { ...application, referralContext: 'fama-override' }
+        expect(new ConfirmYourDetails(body, overridenApplication).previous()).toBe('fama-override-details')
+      })
+
+      it('returns "dashboard" if the application context is fama, regardless of eligibility', () => {
+        ;(isFullPerson as jest.MockedFunction<typeof isFullPerson>).mockReturnValue(true)
+        ;(isApplicableTierDto as jest.MockedFunction<typeof isApplicableTierDto>).mockReturnValue(false)
+        const overridenApplication = { ...application, referralContext: 'fama' }
+        expect(new ConfirmYourDetails(body, overridenApplication).previous()).toBe('dashboard')
+      })
     })
   })
 

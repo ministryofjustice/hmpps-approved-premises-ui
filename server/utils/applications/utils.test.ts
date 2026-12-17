@@ -475,13 +475,15 @@ describe('utils', () => {
 
   describe('firstPageOfApplicationJourney', () => {
     const applicationId = 'application-id'
+    const eligibleTier = tierDtoFactory.eligible().build()
+    const eligiblePerson = fullPersonFactory.build({ tier: eligibleTier })
+    const ineligibleTier = tierDtoFactory.ineligible().build()
+    const ineligiblePerson = fullPersonFactory.build({ sex: 'Male', tier: ineligibleTier })
 
     it('returns the sentence type page for an applicable application', () => {
       jest.spyOn(personUtils, 'isApplicableTierDto').mockReturnValue(true)
-      const tier = tierDtoFactory.eligible().build()
-      const person = personFactory.build({ tier })
 
-      expect(firstPageOfApplicationJourney(applicationId, person)).toEqual(
+      expect(firstPageOfApplicationJourney(applicationId, eligiblePerson, 'cas')).toEqual(
         paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'confirm-your-details' }),
       )
     })
@@ -489,27 +491,46 @@ describe('utils', () => {
     it('returns the "enter risk level" page for an application for a person without a tier', () => {
       const person = personFactory.build({ tier: undefined })
 
-      expect(firstPageOfApplicationJourney(applicationId, person)).toEqual(
+      expect(firstPageOfApplicationJourney(applicationId, person, 'cas')).toEqual(
         paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'enter-risk-level' }),
       )
     })
 
     it('returns the is exceptional case page for an application with an unsuitable tier', () => {
-      const tier = tierDtoFactory.ineligible().build()
-      const person = fullPersonFactory.build({ sex: 'Male', tier })
-
-      expect(firstPageOfApplicationJourney(applicationId, person)).toEqual(
+      expect(firstPageOfApplicationJourney(applicationId, ineligiblePerson, 'cas')).toEqual(
         paths.applications.pages.show({ id: applicationId, task: 'basic-information', page: 'is-exceptional-case' }),
+      )
+    })
+
+    it('returns the fama override details page if the application context is a fama-override', () => {
+      expect(firstPageOfApplicationJourney(applicationId, eligiblePerson, 'fama-override')).toEqual(
+        paths.applications.pages.show({
+          id: applicationId,
+          task: 'basic-information',
+          page: 'fama-override-details',
+        }),
+      )
+    })
+
+    it('skips the exception page if context is fama, even if the person is not eligible', () => {
+      expect(firstPageOfApplicationJourney(applicationId, ineligiblePerson, 'fama-override')).toEqual(
+        paths.applications.pages.show({
+          id: applicationId,
+          task: 'basic-information',
+          page: 'fama-override-details',
+        }),
       )
     })
 
     it('throws an error if the person is not a Full Person', () => {
       const restrictedPerson = restrictedPersonFactory.build() as FullPerson
 
-      expect(() => firstPageOfApplicationJourney(applicationId, restrictedPerson)).toThrowError(
+      expect(() => firstPageOfApplicationJourney(applicationId, restrictedPerson, 'cas')).toThrowError(
         `CRN: ${restrictedPerson.crn} is restricted`,
       )
-      expect(() => firstPageOfApplicationJourney(applicationId, restrictedPerson)).toThrowError(RestrictedPersonError)
+      expect(() => firstPageOfApplicationJourney(applicationId, restrictedPerson, 'cas')).toThrowError(
+        RestrictedPersonError,
+      )
     })
   })
 

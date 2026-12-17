@@ -11,10 +11,12 @@
 {% set nomsNumber = nomsNumber if nomsNumber else "" %}
 
 {% block beforeContent %}
-  {{ govukBackLink({
-    text: "Back",
-    href: backLink
-  }) }}
+   {% if bacLink %}
+      {{ govukBackLink({
+        text: "Back",
+        href: backLink
+      }) }}
+   {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -75,10 +77,8 @@
       }) }}
 
       <p class="govuk-body">
-        {% if applicationContext === "cas" %}
+        {% if backLink %}
             <a href="{{ backLink }}"> Back to CRN screen </a>
-        {% else %}
-            Back to <a href="{{ backLink }}"> Find and manage accommodation </a>
         {% endif %}
       </p>
     </div>

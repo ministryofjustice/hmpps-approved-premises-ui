@@ -1,6 +1,6 @@
 import type { Request } from 'express'
 import { DeepMocked, createMock } from '@golevelup/ts-jest'
-import type { DataServices, PaginatedResponse, TaskListErrors } from '@approved-premises/ui'
+import { ApplicationContext, DataServices, PaginatedResponse, TaskListErrors } from '@approved-premises/ui'
 import {
   Cas1ApplicationStatus,
   Cas1ApplicationSummary,
@@ -61,6 +61,8 @@ jest.mock('../utils/applications/getResponses')
 
 describe('ApplicationService', () => {
   const token = 'some-token'
+  const username = 'user-name'
+  const applicationContext: ApplicationContext = faker.helpers.arrayElement(['cas', 'fama', 'fama-override'])
   const applicationId = 'some-uuid'
   const applicationClient = new ApplicationClient(null) as jest.Mocked<ApplicationClient>
   const applicationClientFactory = jest.fn()
@@ -129,12 +131,22 @@ describe('ApplicationService', () => {
 
       applicationClient.create.mockResolvedValue(createApplicationOutcome)
 
-      const result = await service.createApplication(token, application.person.crn, offence)
+      const result = await service.createApplication(
+        { token, username } as Request['user'],
+        application.person.crn,
+        offence,
+        applicationContext,
+      )
 
       expect(result).toEqual(createApplicationOutcome)
 
       expect(applicationClientFactory).toHaveBeenCalledWith(token)
-      expect(applicationClient.create).toHaveBeenCalledWith(application.person.crn, offence)
+      expect(applicationClient.create).toHaveBeenCalledWith(
+        application.person.crn,
+        offence,
+        applicationContext,
+        username,
+      )
     })
   })
 
@@ -225,7 +237,7 @@ describe('ApplicationService', () => {
 
       request = createMock<Request>({
         params: { id: application.id, task: 'my-task', page: 'first' },
-        user: { token },
+        user: { token, username },
       })
     })
 

@@ -184,9 +184,9 @@ export default class ConfirmYourDetails implements TasklistPage {
       throw new RestrictedPersonError(this.application.person.crn)
     }
 
-    const applicationContext = this.application.data?.applicationContext
-    if(['fama','fama-override'].includes(applicationContext)) {
-      return applicationContext === 'fama-override' ? 'fama-override-details' : 'dashboard'
+    const { referralContext } = this.application
+    if (['fama', 'fama-override'].includes(referralContext)) {
+      return referralContext === 'fama-override' ? 'fama-override-details' : 'dashboard'
     }
     return isApplicableTierDto(this.application.person) ? 'dashboard' : 'exception-details'
   }

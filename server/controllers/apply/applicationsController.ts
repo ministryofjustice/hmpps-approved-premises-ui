@@ -212,7 +212,7 @@ export default class ApplicationsController {
         applicationsHeader: getApplicationTableHeader(),
         applicationsRows: getApplicationTableRows(applicationList, req.session.user.id),
         applicationCount: applicationList.length,
-        backLink: startApplicationLink(crn, applicationContext),
+        ...startApplicationLink(crn, applicationContext as ApplicationContext),
         applicationContext,
       })
     }
@@ -222,11 +222,11 @@ export default class ApplicationsController {
     return async (req: Request, res: Response) => {
       const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
 
-      const { crn: famaCrn } = req.params || {}
+      const { crn: famaCrn } = req.params
 
       const famaContext: Partial<ApplicationContext> = famaOverride ? 'fama-override' : 'fama'
       const applicationContext: ApplicationContext = famaCrn ? famaContext : 'cas'
-      console.log('****. application context', applicationContext)
+
       const crnArr = [...req.flash('crn'), ...[famaCrn]].filter(Boolean)
 
       if (crnArr.length) {
@@ -253,10 +253,7 @@ export default class ApplicationsController {
             ? paths.applications.people.selectOffence({ crn, applicationContext })
             : paths.applications.people.eligibilityCheck({ crn: person.crn })
 
-          const backLink =
-            applicationContext === 'cas'
-              ? paths.applications.new({})
-              : new URL(`cases/${encodeURIComponent(crn)}`, config.paths.findAndManageAccommodationUrl).toString()
+          const backLink = applicationContext === 'cas' ? paths.applications.new({}) : undefined
 
           return res.render(`applications/people/confirm`, {
             applicationContext,
@@ -290,7 +287,7 @@ export default class ApplicationsController {
 
   eligibilityCheck(): RequestHandler {
     return async (req: Request, res: Response) => {
-      const { crn, applicationContext } = req.params
+      const { crn } = req.params
       const person = (await this.personService.findByCrn(req.user.token, crn)) as FullPerson
 
       const { tierScore } = person.tier || {}
@@ -299,7 +296,8 @@ export default class ApplicationsController {
         throw new NoTierError(person.crn)
       }
 
-      if (tierScore === 'A') return res.redirect(paths.applications.people.selectOffence({ crn, applicationContext }))
+      if (tierScore === 'A')
+        return res.redirect(paths.applications.people.selectOffence({ crn, applicationContext: 'cas' }))
 
       return res.render('applications/people/eligibilityCheck', {
         person,
@@ -338,12 +336,12 @@ export default class ApplicationsController {
 
       const offences = await this.personService.getOffences(req.user.token, crn)
       const indexOffence = offences.find(o => o.offenceId === offenceId)
-      const outcome = await this.applicationService.createApplication(req.user.token, crn, indexOffence)
+      const outcome = await this.applicationService.createApplication(req.user, crn, indexOffence, applicationContext)
 
       // If this is a new CRN, it's possible that the tier is in the person requested earlier is not populated - however it should be populated in the create-application response
       // So we substitute the later and more-reliable version
       person.tier = outcome.tier
-      await this.applicationService.initializeData({ applicationContext }, req, outcome.applicationId)
+      // No need - await this.applicationService.initializeData({ applicationContext }, req, outcome.applicationId)
 
       return res.redirect(firstPageOfApplicationJourney(outcome.applicationId, person, applicationContext))
     }

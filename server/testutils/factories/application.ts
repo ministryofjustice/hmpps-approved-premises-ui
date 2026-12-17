@@ -173,5 +173,6 @@ export default ApplicationFactory.define(() => {
       'rfap',
     ]) as ApType,
     requestedPlacementPeriod: cas1RequestedPlacementPeriodFactory.build({ duration: requestedPlacementDuration }),
+    referralContext: 'cas',
   }
 })

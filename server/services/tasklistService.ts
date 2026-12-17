@@ -81,16 +81,8 @@ export default class TasklistService {
     const status = this.taskStatuses[task.id]
     const withStatus: TaskWithStatus = { ...task, status }
 
-    const linkHtml: string = taskLinkHtml(
-      withStatus,
-      this.applicationOrAssessment,
-      this.taskPathRoot,
-    )
-    const link: string = taskLink(
-      withStatus,
-      this.applicationOrAssessment,
-      this.taskPathRoot,
-    )
+    const linkHtml: string = taskLinkHtml(withStatus, this.applicationOrAssessment, this.taskPathRoot)
+    const link: string = taskLink(withStatus, this.applicationOrAssessment, this.taskPathRoot)
     const tagHtml = new TaskListStatusTag(status, task.id).html()
     return { ...withStatus, link, linkHtml, tagHtml }
   }
