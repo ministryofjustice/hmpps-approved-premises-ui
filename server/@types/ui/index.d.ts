@@ -488,7 +488,6 @@ export type PlacementRequestDashboardSearchOptions = {
   crnOrName?: string
   tier?: string
   personTier?: string
-  tierOnApplicationCreation?: string
   arrivalDateStart?: string
   arrivalDateEnd?: string
   status?: PlacementRequestStatus
