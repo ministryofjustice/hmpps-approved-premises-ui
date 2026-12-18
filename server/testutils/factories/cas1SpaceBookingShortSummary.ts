@@ -97,5 +97,7 @@ export default Cas1SpaceBookingShortSummaryFactory.define(() => {
     }) as Array<Cas1SpaceCharacteristic>,
     deliusEventNumber: faker.string.numeric({ length: 6 }),
     status: faker.helpers.arrayElement(Object.keys(overallStatusTextMap)) as Cas1SpaceBookingStatus,
+    statusSetDateTime: DateFormats.dateObjToIsoDateTime(faker.date.recent()),
+    statusSetDate: DateFormats.dateObjToIsoDateTime(faker.date.recent()),
   }
 })

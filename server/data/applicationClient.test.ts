@@ -181,6 +181,7 @@ describeClient('ApplicationClient', provider => {
         sentenceType: 'life' as const,
         type: 'CAS1',
         requestedPlacementPeriod: undefined,
+        noticeType: faker.helpers.arrayElement(['standard', 'emergency', 'shortNotice']),
       }
 
       await provider.addInteraction({

@@ -15,7 +15,6 @@ export default Factory.define<RequestForPlacement>(() => ({
   placementDates: placementDatesFactory.buildList(faker.number.int({ min: 1, max: 3 })),
   dates: placementDatesFactory.build(),
   status: faker.helpers.arrayElement([
-    'request_unsubmitted',
     'request_rejected',
     'request_submitted',
     'awaiting_match',
@@ -76,4 +75,10 @@ export default Factory.define<RequestForPlacement>(() => ({
   canBeDirectlyWithdrawn: faker.datatype.boolean(),
   placements: cas1SpaceBookingShortSummaryFactory.buildList(faker.number.int({ min: 0, max: 3 })),
   statusSetDate: faker.date.past().toISOString(),
+  statusSetDateTime: faker.date.past().toISOString(),
+  submittedBy: {
+    name: faker.person.fullName(),
+    staffCode: faker.string.alpha({ length: 10 }),
+    username: faker.string.alpha({ length: 10 }),
+  },
 }))

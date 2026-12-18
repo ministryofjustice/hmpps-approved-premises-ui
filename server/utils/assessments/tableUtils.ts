@@ -2,7 +2,9 @@ import {
   AssessmentSortField,
   Cas1AssessmentSummary as AssessmentSummary,
   FullPerson,
+  FullPersonSummary,
   RestrictedPerson,
+  RestrictedPersonSummary,
   SortDirection,
 } from '@approved-premises/api'
 import { AssessmentCurrentTab, TableRow } from '@approved-premises/ui'
@@ -14,7 +16,12 @@ import { displayName, isFullPerson } from '../personUtils'
 import { sortHeader } from '../sortHeader'
 import { AssessmentStatusTag } from './statusTag'
 
-const assessmentLink = (assessment: AssessmentSummary, person: FullPerson, linkText = '', hiddenText = ''): string => {
+const assessmentLink = (
+  assessment: AssessmentSummary,
+  person: FullPerson | FullPersonSummary,
+  linkText = '',
+  hiddenText = '',
+): string => {
   return linkTo(paths.assessments.show({ id: assessment.id }), {
     text: linkText || displayName(person),
     hiddenText,
@@ -22,7 +29,7 @@ const assessmentLink = (assessment: AssessmentSummary, person: FullPerson, linkT
   })
 }
 
-export const restrictedPersonCell = (person: RestrictedPerson) => {
+export const restrictedPersonCell = (person: RestrictedPerson | RestrictedPersonSummary) => {
   return {
     text: `LAO: ${person.crn}`,
   }
@@ -40,7 +47,7 @@ const statusCell = (assessment: AssessmentSummary) => {
   }
 }
 
-const linkCell = (assessment: AssessmentSummary, person: FullPerson) => {
+const linkCell = (assessment: AssessmentSummary, person: FullPerson | FullPersonSummary) => {
   return {
     html: assessmentLink(assessment, person),
   }

@@ -3,7 +3,7 @@ import { Factory } from 'fishery'
 import { Cas1AssessmentSummary } from '@approved-premises/api'
 import { DateFormats } from '../../utils/dateUtils'
 import risksFactory from './risks'
-import { fullPersonFactory, restrictedPersonFactory } from './person'
+import { fullPersonSummaryFactory, restrictedPersonSummaryFactory } from './person'
 
 class Cas1AssessmentSummaryFactory extends Factory<Cas1AssessmentSummary> {
   createdXDaysAgo(days: number) {
@@ -23,6 +23,6 @@ export default Cas1AssessmentSummaryFactory.define(() => ({
   dateOfInfoRequest: DateFormats.dateObjToIsoDateTime(faker.date.past()),
   status: 'not_started' as const,
   risks: risksFactory.build(),
-  person: faker.helpers.arrayElement([fullPersonFactory.build(), restrictedPersonFactory.build()]),
+  person: faker.helpers.arrayElement([fullPersonSummaryFactory.build(), restrictedPersonSummaryFactory.build()]),
   dueAt: DateFormats.dateObjToIsoDateTime(faker.date.future()),
 }))

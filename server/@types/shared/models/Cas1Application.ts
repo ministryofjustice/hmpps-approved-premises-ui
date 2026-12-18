@@ -37,6 +37,8 @@ export type Cas1Application = {
     licenceExpiryDate?: string;
     person: (FullPerson | RestrictedPerson | UnknownPerson);
     personStatusOnSubmission?: PersonStatus;
+    referralContext?: string;
+    referredBy?: string;
     releaseType?: ReleaseTypeOption;
     /**
      * The placement duration requested by the applicant, which may be the default duration if not overridden. This will be available for any submitted application, even if there no is requestedPlacementPeriod is null

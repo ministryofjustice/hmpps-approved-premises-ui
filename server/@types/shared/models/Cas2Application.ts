@@ -17,6 +17,8 @@ export type Cas2Application = (Application & {
     createdBy?: Cas2User;
     data?: any;
     document?: any;
+    referralContext?: string;
+    referredBy?: string;
     status?: ApplicationStatus;
     submittedAt?: string;
     telephoneNumber?: string;
