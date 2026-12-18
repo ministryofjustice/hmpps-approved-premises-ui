@@ -6,6 +6,7 @@ const applicationPath = applicationsPath.path(':id')
 const pagesPath = applicationPath.path('tasks/:task/pages/:page')
 const peoplePath = applicationsPath.path('people')
 const personPath = peoplePath.path(':crn')
+const personContextPath = personPath.path(':applicationContext')
 const withdrawalsPath = applicationPath.path('withdrawals')
 const withdrawablesPath = applicationPath.path('withdrawables')
 const appealsPath = applicationPath.path('appeals')
@@ -13,16 +14,18 @@ const appealsPath = applicationPath.path('appeals')
 const paths = {
   applications: {
     new: applicationsPath.path('new'),
+    startFama: applicationsPath.path('start/fama/:crn'),
+    startFamaOverride: applicationsPath.path('start/fama-override/:crn'),
     start: applicationsPath.path('start'),
     startWarning: applicationsPath.path('start-warning'),
     dashboard: applicationsPath.path('dashboard'),
     people: {
       find: peoplePath.path('find'),
-      selectOffence: personPath.path('select-offence'),
+      selectOffence: personContextPath.path('select-offence'),
+      manageApplications: personContextPath.path('manage-applications'),
+      documents: personPath.path('documents/:documentId'),
       eligibilityCheck: personPath.path('eligibility-check'),
       cas2Option: personPath.path('cas2-option'),
-      manageApplications: personPath.path('manage-applications'),
-      documents: personPath.path('documents/:documentId'),
     },
     create: applicationsPath,
     index: applicationsPath,

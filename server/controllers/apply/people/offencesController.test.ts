@@ -17,6 +17,7 @@ jest.mock('../../../utils/validation')
 describe('OffencesController', () => {
   const token = 'SOME_TOKEN'
   const crn = 'some-crn'
+  const applicationContext = 'cas'
   const response: DeepMocked<Response> = createMock<Response>({})
   const next: DeepMocked<NextFunction> = createMock<NextFunction>({})
 
@@ -30,32 +31,35 @@ describe('OffencesController', () => {
     offencesController = new OffencesController(personService, applicationService)
     request = createMock<Request>({
       user: { token },
-      params: { crn },
+      params: { crn, applicationContext },
     })
     ;(fetchErrorsAndUserInput as jest.Mock).mockReturnValue({ errors: {}, errorSummary: [], userInput: {} })
   })
 
   describe('selectOffence', () => {
+    const person = personFactory.build()
+    const offences = activeOffenceFactory.buildList(5)
+    const expectedRenderParams = {
+      applicationContext: 'cas',
+      backLink: '/applications/new',
+      pageHeading: `Select index offence for ${person.name}`,
+      errors: {},
+      errorSummary: [] as unknown[],
+      person,
+      offences,
+    }
+
+    beforeEach(() => {
+      personService.findByCrn.mockResolvedValue(person)
+      personService.getOffences.mockResolvedValue(offences)
+    })
+
     it('should return the a list of offences for the person', async () => {
       ;(isFullPerson as jest.MockedFunction<typeof isFullPerson>).mockReturnValue(true)
 
-      const person = personFactory.build()
-      const offences = activeOffenceFactory.buildList(5)
+      await offencesController.selectOffence()(request, response, next)
 
-      personService.findByCrn.mockResolvedValue(person)
-      personService.getOffences.mockResolvedValue(offences)
-
-      const requestHandler = offencesController.selectOffence()
-
-      await requestHandler(request, response, next)
-
-      expect(response.render).toHaveBeenCalledWith('applications/people/selectOffence', {
-        pageHeading: `Select index offence for ${person.name}`,
-        errors: {},
-        errorSummary: [],
-        person,
-        offences,
-      })
+      expect(response.render).toHaveBeenCalledWith('applications/people/selectOffence', expectedRenderParams)
 
       expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
       expect(personService.getOffences).toHaveBeenCalledWith(token, crn)
@@ -80,22 +84,32 @@ describe('OffencesController', () => {
       const errorsAndUserInput = createMock<ErrorsAndUserInput>()
       ;(fetchErrorsAndUserInput as jest.Mock).mockReturnValue(errorsAndUserInput)
 
-      const person = personFactory.build()
-      const offences = activeOffenceFactory.buildList(5)
-
-      personService.findByCrn.mockResolvedValue(person)
-      personService.getOffences.mockResolvedValue(offences)
-
-      const requestHandler = offencesController.selectOffence()
-
-      await requestHandler(request, response, next)
+      await offencesController.selectOffence()(request, response, next)
 
       expect(response.render).toHaveBeenCalledWith('applications/people/selectOffence', {
-        pageHeading: `Select index offence for ${person.name}`,
+        ...expectedRenderParams,
         errors: errorsAndUserInput.errors,
         errorSummary: errorsAndUserInput.errorSummary,
-        person,
-        offences,
+      })
+
+      expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
+      expect(personService.getOffences).toHaveBeenCalledWith(token, crn)
+      expect(isFullPerson).toHaveBeenCalledWith(person)
+    })
+
+    it('should pass the application context on the backlink', async () => {
+      ;(isFullPerson as jest.MockedFunction<typeof isFullPerson>).mockReturnValue(true)
+
+      await offencesController.selectOffence()(
+        { ...request, params: { crn, applicationContext: 'fama' } },
+        response,
+        next,
+      )
+
+      expect(response.render).toHaveBeenCalledWith('applications/people/selectOffence', {
+        ...expectedRenderParams,
+        applicationContext: 'fama',
+        backLink: '/applications/start/fama/some-crn',
       })
 
       expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
@@ -103,6 +117,7 @@ describe('OffencesController', () => {
       expect(isFullPerson).toHaveBeenCalledWith(person)
     })
   })
+
   describe('interruption page redirection', () => {
     beforeEach(async () => {
       ;(isFullPerson as jest.MockedFunction<typeof isFullPerson>).mockReturnValue(true)
@@ -117,13 +132,15 @@ describe('OffencesController', () => {
       personService.findByCrn.mockResolvedValue(personFactory.build())
       personService.getOffences.mockResolvedValue(activeOffenceFactory.buildList(5))
     })
+
     afterEach(() => {
       jest.resetAllMocks()
     })
+
     it('redirects to the interruption page if a search for applications in a live state, returns any', async () => {
       await offencesController.selectOffence()(request, response, next)
 
-      expect(response.redirect).toHaveBeenCalledWith('/applications/people/some-crn/manage-applications')
+      expect(response.redirect).toHaveBeenCalledWith('/applications/people/some-crn/cas/manage-applications')
       expect(applicationService.getAll).toHaveBeenCalledWith(
         token,
         1,

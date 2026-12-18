@@ -24,7 +24,6 @@ export default class PagesController {
     return async (req: Request, res: Response, next: NextFunction) => {
       try {
         const Page = getPage(taskName, pageName, 'applications')
-
         const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
         const page = await this.applicationService.initializePage(Page, req, this.dataServices, userInput)
         res.render(viewPath(page, 'applications'), {
