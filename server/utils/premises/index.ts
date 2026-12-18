@@ -182,11 +182,9 @@ export const placementTableHeader = (
   sortDirection: SortDirection,
   hrefPrefix: string,
 ): Array<TableCell> => {
-  return columnMap[activeTab].map(({ title, fieldName, sortable }: ColumnDefinition<ColumnField>) => {
-    if (!sortable) return textCell(title)
-    // const targetField = fieldName === 'tier' && config.flags.useLiveTiers ? 'personTier' : fieldName
-    return sortHeader(title, fieldName, sortBy, sortDirection, hrefPrefix)
-  })
+  return columnMap[activeTab].map(({ title, fieldName, sortable }: ColumnDefinition<ColumnField>) =>
+    !sortable ? textCell(title) : sortHeader(title, fieldName, sortBy, sortDirection, hrefPrefix),
+  )
 }
 
 export const placementTableRows = (

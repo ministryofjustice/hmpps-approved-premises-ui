@@ -280,7 +280,7 @@ describe('applicationsController', () => {
         })
       })
 
-      it('fetches the application and live person risks from the API and renders the task list if the application is started and the the useLiveTiers feature flag is set', async () => {
+      it('fetches the application and live person risks from the API and renders the task list if the application is started', async () => {
         const risks = risksFactory.build()
 
         personService.riskProfile.mockResolvedValue(risks)

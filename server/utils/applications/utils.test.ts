@@ -338,12 +338,6 @@ describe('utils', () => {
         },
       ])
     })
-
-    it('should return the Tier column sorted on "personTier" when the useLiveTiers flag is enabled', () => {
-      expect(dashboardTableHeader(sortBy, sortDirection, hrefPrefix)).toContainEqual(
-        sortHeader<ApplicationSortField>('Tier', 'personTier', sortBy, sortDirection, hrefPrefix),
-      )
-    })
   })
 
   describe('dashboardTableRows', () => {

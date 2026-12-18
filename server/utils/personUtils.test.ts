@@ -243,10 +243,10 @@ describe('personUtils', () => {
   })
 
   describe('getVersionedTierValue', () => {
-    const personWithLiveTier = personFactory.build({ tier: tierDtoFactory.build({ tierScore: 'live' }) })
+    const person = personFactory.build({ tier: tierDtoFactory.build({ tierScore: 'B' }) })
 
-    it('returns the live person tier when present', () => {
-      expect(getVersionedTierValue(personWithLiveTier)).toEqual('live')
+    it('returns the person tier when present', () => {
+      expect(getVersionedTierValue(person)).toEqual('B')
     })
 
     it('returns an empty string when the person has no tier', () => {
