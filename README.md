@@ -5,7 +5,10 @@ Apply for and manage approved premises
 ## Prerequisites
 
 - Docker
-- NodeJS (version specified in .node-version file)
+- NodeJS (version specified in .node-version file) and npm 12
+
+Node.js may include npm 11. After selecting the project's Node.js version, install npm 12 with
+`npm install -g npm@12`, then run `npm run setup` to install dependencies and their approved scripts.
 
 ## Setup
 
@@ -89,7 +92,7 @@ a [e2e.env](e2e.env) by:
 * Install Playwright:
 
 ```bash
-npm install
+npm run setup
 npx playwright install
 ```
 
