@@ -29,6 +29,7 @@ import { licenceExpiryDateFromApplication } from './licenceExpiryDateFromApplica
 import { placementDurationFromApplication } from './placementDurationFromApplication'
 import { calculatedPlacementDurationFromApplication } from './calculatedPlacementDurationFromApplication'
 import { substituteReleaseType } from '../placementApplications'
+import { eligibilityOverrideFromApplication } from './eligibilityOverrideFromApplication'
 
 type FirstClassFields<T> = T extends UpdateApprovedPremisesApplication
   ? Omit<UpdateApprovedPremisesApplication, 'data'>
@@ -95,6 +96,7 @@ const firstClassFields = <T>(
     reasonForShortNotice,
     reasonForShortNoticeOther,
     licenseExpiryDate,
+    eligibilityOverride: eligibilityOverrideFromApplication(application),
   } as FirstClassFields<T>
 }
 

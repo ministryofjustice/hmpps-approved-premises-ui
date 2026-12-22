@@ -568,6 +568,8 @@ export type TransferFormData = Partial<
   notes?: string
 }
 
+export type ApplicationContext = 'cas' | 'fama' | 'fama-override'
+
 export type MultiPageFormData = {
   departures?: Record<Cas1SpaceBooking['id'], DepartureFormData>
   spaceSearch?: Record<PlacementRequestDetail['id'], SpaceSearchFormData>

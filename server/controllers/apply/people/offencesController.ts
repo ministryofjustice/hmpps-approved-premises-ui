@@ -1,11 +1,13 @@
 import type { Request, RequestHandler, Response } from 'express'
 
+import { ApplicationContext } from '@approved-premises/ui'
 import { ApplicationService, PersonService } from '../../../services'
 import { isFullPerson } from '../../../utils/personUtils'
 import { RestrictedPersonError } from '../../../utils/errors'
 import { fetchErrorsAndUserInput } from '../../../utils/validation'
 import paths from '../../../paths/apply'
 import { statusesLimitedToOne } from '../../../utils/applications/statusTag'
+import { startApplicationLink } from '../../../utils/applications/utils'
 
 /** A list of CRNs that skip the 'one application per CRN rule'
  * This is to allow e2e tests to create multiple applications for these CRNs which are needed
@@ -38,7 +40,7 @@ export default class OffencesController {
 
   selectOffence(): RequestHandler {
     return async (req: Request, res: Response) => {
-      const { crn } = req.params
+      const { crn, applicationContext } = req.params
       const { errors, errorSummary } = fetchErrorsAndUserInput(req)
 
       if (!testCrnList.includes(crn)) {
@@ -54,7 +56,8 @@ export default class OffencesController {
           1,
         )
 
-        if (applicationList.length > 0) return res.redirect(paths.applications.people.manageApplications({ crn }))
+        if (applicationList.length > 0)
+          return res.redirect(paths.applications.people.manageApplications({ crn, applicationContext }))
       }
       const person = await this.personService.findByCrn(req.user.token, crn)
       if (!isFullPerson(person)) throw new RestrictedPersonError(crn)
@@ -67,6 +70,8 @@ export default class OffencesController {
         errorSummary,
         person,
         offences,
+        ...startApplicationLink(crn, applicationContext as ApplicationContext),
+        applicationContext,
       })
     }
   }

@@ -1,4 +1,4 @@
-import { TaskStatus as TaskListStatus, TaskWithStatus, UiTask } from '@approved-premises/ui'
+import { ApplicationContext, TaskStatus as TaskListStatus, TaskWithStatus, UiTask } from '@approved-premises/ui'
 import { Cas1Application as Application, Cas1Assessment as Assessment } from '../@types/shared'
 import applyPaths from '../paths/apply'
 import assessPaths from '../paths/assess'
@@ -21,7 +21,11 @@ export const taskLink = (
           page: firstPage || '',
         })
       : (task.id === 'basic-information' &&
-          firstPageOfApplicationJourney(applicationOrAssessment.id, applicationOrAssessment.person)) ||
+          firstPageOfApplicationJourney(
+            applicationOrAssessment.id,
+            applicationOrAssessment.person,
+            applicationOrAssessment.referralContext as ApplicationContext,
+          )) ||
         applyPaths.applications.pages.show({
           id: (applicationOrAssessment as Application).id,
           task: task.id,

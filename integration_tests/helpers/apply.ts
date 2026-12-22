@@ -130,14 +130,13 @@ export default class ApplyHelper {
   }
 
   startApplication({
-    selectedOffence = this.offences[0],
+    selectedOffence,
     withCas2Interstitial = false,
   }: {
     selectedOffence?: ActiveOffence
     withCas2Interstitial?: boolean
   } = {}) {
     this.enterCrnDetails()
-
     AND('I see the person on the confirmation page')
     const confirmDetailsPage = new ApplyPages.ConfirmDetailsPage(this.person as FullPerson)
     confirmDetailsPage.shouldShowPersonDetails(this.person as FullPerson)
@@ -162,7 +161,11 @@ export default class ApplyHelper {
       cas2OptionPage.clickLink('Apply for Approved Premises (CAS1) anyway')
     }
 
-    THEN('I should be forwarded to select an offence')
+    this.selectOffenceToCreation(selectedOffence)
+  }
+
+  selectOffenceToCreation(selectedOffence: ActiveOffence = this.offences[0]) {
+    GIVEN('I should be on the select an offence page')
     const selectOffencePage = Page.verifyOnPage(ApplyPages.SelectOffencePage, this.person, this.offences)
     selectOffencePage.shouldDisplayOffences()
 
@@ -173,10 +176,8 @@ export default class ApplyHelper {
     selectOffencePage.clickSubmit()
 
     THEN('the API should have created the application with my selected offence')
-    cy.task('verifyApplicationCreate').then(requests => {
-      expect(requests).to.have.length(1)
-
-      const body = JSON.parse(requests[0].body)
+    cy.task('verifyApplicationCreate').then((requests: Array<{ body: string }>) => {
+      const body = JSON.parse(requests[requests.length - 1].body)
 
       expect(body.crn).equal(this.person.crn)
       expect(body.convictionId).equal(selectedOffence.convictionId)

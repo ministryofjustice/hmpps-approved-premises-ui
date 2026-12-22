@@ -1,5 +1,6 @@
 import type { Request } from 'express'
 import type {
+  ApplicationContext,
   ApplicationDashboardSearchOptions,
   DataServices,
   GroupedApplications,
@@ -34,13 +35,14 @@ export default class ApplicationService {
   constructor(private readonly applicationClientFactory: RestClientBuilder<ApplicationClient>) {}
 
   async createApplication(
-    token: string,
+    user: Request['user'],
     crn: string,
     activeOffence: ActiveOffence,
+    applicationContext: ApplicationContext,
   ): Promise<Cas1CreateApplicationOutcome> {
-    const applicationClient = this.applicationClientFactory(token)
+    const applicationClient = this.applicationClientFactory(user.token)
 
-    return applicationClient.create(crn, activeOffence)
+    return applicationClient.create(crn, activeOffence, applicationContext, user.username)
   }
 
   async findApplication(token: string, id: string): Promise<Application> {
@@ -110,6 +112,7 @@ export default class ApplicationService {
     userInput?: Record<string, unknown>,
   ): Promise<TasklistPage> {
     const application = await this.findApplication(request.user.token, request.params.id)
+
     const body = getBody(Page, application, request, userInput)
 
     return Page.initialize

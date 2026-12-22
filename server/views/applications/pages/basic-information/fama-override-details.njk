@@ -1,0 +1,72 @@
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+
+{% extends "../layout.njk" %}
+
+{% block questions %}
+
+  <h1 class="govuk-heading-l govuk-!-margin-bottom-8">
+    {{ page.title }}
+  </h1>
+
+    {{ govukSummaryList(page.summaryList()) }}
+
+    {% call govukInsetText({ classes: "guidance-panel" }) %}
+        <p>Your answers will be included as part of the application assessment.</br>They will also be used for reporting on CAS1 referrals.</p>
+    {% endcall %}
+
+    {{
+        formPageRadios(
+          {
+            fieldName: "overrideReason",
+            fieldset: {
+              legend: {
+                text: page.questions.overrideReason,
+                classes: "govuk-fieldset__legend--m"
+              }
+            },
+            items: page.items()
+          },
+          fetchContext()
+        )
+    }}
+
+    {{ formPageTextarea({
+      fieldName: 'approvalSummary',
+      label: {
+        text: page.questions.approvalSummary,
+        classes: "govuk-label--m"
+      }
+      }, fetchContext())
+    }}
+
+    {{
+     formPageInput({
+        fieldName: "managerName",
+        label: {
+          text: page.questions.managerName,
+          classes: "govuk-label--m"
+        }
+      },fetchContext())
+    }}
+
+    {{
+      formPageDateInput(
+        {
+          fieldName: "approvalDate",
+          fieldset: {
+            legend: {
+              text: page.questions.approvalDate,
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: "For example, 27 3 2026"
+          },
+          items: dateFieldValues('approvalDate', errors)
+        },
+        fetchContext()
+      )
+    }}
+{% endblock %}

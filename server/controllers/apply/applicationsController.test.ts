@@ -42,6 +42,7 @@ import { applicationKeyDetails, personKeyDetails } from '../../utils/application
 import { statusesLimitedToOne } from '../../utils/applications/statusTag'
 import config from '../../config'
 import { fullPersonFactory } from '../../testutils/factories/person'
+import { displayName } from '../../utils/personUtils'
 
 jest.mock('../../utils/validation')
 jest.mock('../../utils/applications/getResponses')
@@ -51,6 +52,9 @@ jest.mock('../../utils/getSearchOptions')
 
 describe('applicationsController', () => {
   const token = 'SOME_TOKEN'
+  const username = 'user-name'
+  const crn: string = '00112233'
+  const applicationContext = 'cas'
 
   let request: DeepMocked<Request> = createMock<Request>({ user: { token } })
   let response: DeepMocked<Response> = createMock<Response>({})
@@ -445,14 +449,32 @@ describe('applicationsController', () => {
   })
 
   describe('new', () => {
-    describe('If there is a CRN in the flash', () => {
-      const person = personFactory.build()
-      const offence = activeOffenceFactory.build()
+    const person = personFactory.build()
+    const offence = activeOffenceFactory.build()
+    const expectedRenderParameters = {
+      pageHeading: `Confirm ${person.name}'s details`,
+      person,
+      date: DateFormats.dateObjtoUIDate(new Date()),
+      dateOfBirth: DateFormats.isoDateToUIDate(person.dateOfBirth, { format: 'short' }),
+      offenceId: offence.offenceId,
+      errors: {},
+      errorSummary: [] as unknown[],
+      applicationContext,
+      backLink: '/applications/new',
+      continueLink: `/applications/people/${person.crn}/eligibility-check`,
+      secondaryHeading: `Confirm ${displayName(person)}'s details`,
+    }
 
+    beforeEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    describe('If there is a CRN in the flash', () => {
       beforeEach(() => {
         request = createMock<Request>({
           user: { token },
           flash: jest.fn().mockReturnValueOnce([person.crn]).mockReturnValueOnce(['true']),
+          params: {},
         })
         personService.findByCrn.mockResolvedValue(person)
         personService.getOffences.mockResolvedValue([offence])
@@ -466,18 +488,10 @@ describe('applicationsController', () => {
         })
 
         it('it should render the start of the application form', async () => {
-          const requestHandler = applicationsController.new()
-
-          await requestHandler(request, response, next)
+          await applicationsController.new()(request, response, next)
 
           expect(response.render).toHaveBeenCalledWith('applications/people/confirm', {
-            pageHeading: `Confirm ${person.name}'s details`,
-            person,
-            date: DateFormats.dateObjtoUIDate(new Date()),
-            dateOfBirth: DateFormats.isoDateToUIDate(person.dateOfBirth, { format: 'short' }),
-            offenceId: offence.offenceId,
-            errors: {},
-            errorSummary: [],
+            ...expectedRenderParameters,
           })
           expect(personService.findByCrn).toHaveBeenCalledWith(token, person.crn)
           expect(request.flash).toHaveBeenCalledWith('crn')
@@ -491,13 +505,8 @@ describe('applicationsController', () => {
           await requestHandler(request, response, next)
 
           expect(response.render).toHaveBeenCalledWith('applications/people/confirm', {
-            pageHeading: `Confirm ${person.name}'s details`,
-            person,
-            date: DateFormats.dateObjtoUIDate(new Date()),
-            dateOfBirth: DateFormats.isoDateToUIDate(person.dateOfBirth, { format: 'short' }),
+            ...expectedRenderParameters,
             offenceId: null,
-            errors: {},
-            errorSummary: [],
           })
         })
       })
@@ -512,11 +521,7 @@ describe('applicationsController', () => {
         await requestHandler(request, response, next)
 
         expect(response.render).toHaveBeenCalledWith('applications/people/confirm', {
-          pageHeading: `Confirm ${person.name}'s details`,
-          person,
-          date: DateFormats.dateObjtoUIDate(new Date()),
-          dateOfBirth: DateFormats.isoDateToUIDate(person.dateOfBirth, { format: 'short' }),
-          offenceId: offence.offenceId,
+          ...expectedRenderParameters,
           errors: errorsAndUserInput.errors,
           errorSummary: errorsAndUserInput.errorSummary,
           ...errorsAndUserInput.userInput,
@@ -561,11 +566,55 @@ describe('applicationsController', () => {
       })
     })
 
+    describe('if there is a crn in the url (deeplink from FAMA)', () => {
+      beforeEach(() => {
+        request = createMock<Request>({
+          user: { token },
+          params: { crn: person.crn },
+        })
+        personService.findByCrn.mockResolvedValue(person)
+        personService.getOffences.mockResolvedValue([offence])
+        ;(fetchErrorsAndUserInput as jest.Mock).mockImplementation(() => {
+          return { errors: {}, errorSummary: [], userInput: {} }
+        })
+      })
+
+      it('it should render the person confirmation page for a FAMA deeplink', async () => {
+        await applicationsController.new()(request, response, next)
+
+        expect(response.render).toHaveBeenCalledWith('applications/people/confirm', {
+          ...expectedRenderParameters,
+          pageHeading: `Refer ${displayName(person)} for CAS1 accommodation`,
+          applicationContext: 'fama',
+          backLink: undefined,
+          continueLink: paths.applications.people.selectOffence({ crn: person.crn, applicationContext: 'fama' }),
+        })
+        expect(personService.findByCrn).toHaveBeenCalledWith(token, person.crn)
+      })
+
+      it('it should render the person confirmation page for a FAMA override', async () => {
+        await applicationsController.new(true)(request, response, next)
+
+        expect(response.render).toHaveBeenCalledWith('applications/people/confirm', {
+          ...expectedRenderParameters,
+          pageHeading: `Refer ${displayName(person)} for CAS1 accommodation`,
+          applicationContext: 'fama-override',
+          backLink: undefined,
+          continueLink: paths.applications.people.selectOffence({
+            crn: person.crn,
+            applicationContext: 'fama-override',
+          }),
+        })
+        expect(personService.findByCrn).toHaveBeenCalledWith(token, person.crn)
+      })
+    })
+
     describe('if there isnt a CRN present in the flash', () => {
       beforeEach(() => {
         request = createMock<Request>({
           user: { token },
           flash: jest.fn().mockReturnValue([]),
+          params: {},
         })
       })
 
@@ -574,9 +623,7 @@ describe('applicationsController', () => {
           return { errors: {}, errorSummary: [], userInput: {} }
         })
 
-        const requestHandler = applicationsController.new()
-
-        await requestHandler(request, response, next)
+        await applicationsController.new()(request, response, next)
 
         expect(response.render).toHaveBeenCalledWith('applications/new', {
           pageHeading: "Enter the person's CRN",
@@ -589,9 +636,7 @@ describe('applicationsController', () => {
         const errorsAndUserInput = createMock<ErrorsAndUserInput>()
         ;(fetchErrorsAndUserInput as jest.Mock).mockReturnValue(errorsAndUserInput)
 
-        const requestHandler = applicationsController.new()
-
-        await requestHandler(request, response, next)
+        await applicationsController.new()(request, response, next)
 
         expect(response.render).toHaveBeenCalledWith('applications/new', {
           pageHeading: "Enter the person's CRN",
@@ -604,8 +649,6 @@ describe('applicationsController', () => {
   })
 
   describe('eligibilityCheck', () => {
-    const crn: string = '00112233'
-
     const mockPerson = (tierScore: string) => {
       const tierDto = tierDtoFactory.build({ tierScore })
       const person = fullPersonFactory.build({ crn, tier: tierDto })
@@ -626,7 +669,9 @@ describe('applicationsController', () => {
       await applicationsController.eligibilityCheck()(request, response, next)
 
       expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
-      expect(response.redirect).toHaveBeenCalledWith(paths.applications.people.selectOffence({ crn }))
+      expect(response.redirect).toHaveBeenCalledWith(
+        paths.applications.people.selectOffence({ crn, applicationContext: 'cas' }),
+      )
     })
 
     it('should render the CAS2 warning page if the person is not eligible for AP', async () => {
@@ -669,7 +714,6 @@ describe('applicationsController', () => {
   })
 
   describe('cas2Option', () => {
-    const crn: string = '00112233'
     const originalEnvironment = config.environment
     beforeEach(() => {
       request = createMock<Request>({
@@ -686,7 +730,7 @@ describe('applicationsController', () => {
       await applicationsController.cas2Option()(request, response, next)
 
       expect(response.render).toHaveBeenCalledWith('applications/people/cas2Option', {
-        continuePath: paths.applications.people.selectOffence({ crn }),
+        continuePath: paths.applications.people.selectOffence({ crn, applicationContext }),
         backLink: paths.applications.people.eligibilityCheck({ crn }),
         cas2Link:
           'https://community-accommodation-tier-2-bail-dev.hmpps.service.justice.gov.uk/new-cohorts/applications/before-you-start?referred_by=cas1_interstitial',
@@ -709,7 +753,6 @@ describe('applicationsController', () => {
 
   describe('manageApplications', () => {
     const referrer = 'http://localhost/foo/bar'
-    const crn: string = '00112233'
 
     const mockGetAll = (list: Array<Cas1ApplicationSummary>) => {
       const paginatedResponse = paginatedResponseFactory.build({
@@ -718,12 +761,28 @@ describe('applicationsController', () => {
       applicationService.getAll.mockResolvedValue(paginatedResponse)
     }
 
+    const person = personFactory.build({ crn })
+
+    const expectedRenderParams = {
+      contextKeyDetails: personKeyDetails(person),
+      applicationContext,
+      applicationCount: 0,
+      applicationsHeader: getApplicationTableHeader(),
+      applicationsRows: getApplicationTableRows([], ''),
+      pageHeading: 'There are no existing applications for this CRN',
+      continuePath: paths.applications.people.selectOffence({ crn, applicationContext }),
+      backLink: '/applications/new',
+      backLinkLabel: 'Back to application homepage',
+    }
+
     beforeEach(() => {
       ;(fetchErrorsAndUserInput as jest.Mock).mockImplementation(() => {
         return { errors: {}, errorSummary: [] }
       })
+      personService.findByCrn.mockResolvedValue(person)
+
       request = createMock<Request>({
-        params: { crn },
+        params: { crn, applicationContext },
         session: { user: { id: 'user-id' } },
         user: {
           token,
@@ -735,19 +794,12 @@ describe('applicationsController', () => {
     })
 
     it('should render the page with a continue button if there are no existing applications', async () => {
-      const person = personFactory.build({ crn })
       mockGetAll([])
-      personService.findByCrn.mockResolvedValue(person)
 
       await applicationsController.manageApplications()(request, response, next)
 
       expect(response.render).toHaveBeenCalledWith('applications/manageApplications', {
-        contextKeyDetails: personKeyDetails(person),
-        applicationCount: 0,
-        applicationsHeader: getApplicationTableHeader(),
-        applicationsRows: getApplicationTableRows([], ''),
-        pageHeading: 'There are no existing applications for this CRN',
-        continuePath: paths.applications.people.selectOffence({ crn }),
+        ...expectedRenderParams,
       })
 
       expect(applicationService.getAll).toHaveBeenCalledWith(
@@ -766,17 +818,18 @@ describe('applicationsController', () => {
     })
 
     it('should render the content if the application list is not empty', async () => {
-      const applicationList = [cas1ApplicationSummaryFactory.build()]
+      const applicationList = [cas1ApplicationSummaryFactory.build({ person })]
       mockGetAll(applicationList)
 
       await applicationsController.manageApplications()(request, response, next)
 
       expect(response.render).toHaveBeenCalledWith('applications/manageApplications', {
-        contextKeyDetails: applicationKeyDetails(applicationList[0]),
+        ...expectedRenderParams,
+        contextKeyDetails: personKeyDetails(person),
         applicationCount: applicationList.length,
-        applicationsHeader: getApplicationTableHeader(),
         applicationsRows: getApplicationTableRows(applicationList, ''),
         pageHeading: 'There is 1 existing application for this CRN',
+        continuePath: undefined,
       })
       expect(applicationService.getAll).toHaveBeenCalledWith(
         token,
@@ -800,10 +853,11 @@ describe('applicationsController', () => {
 
     beforeEach(() => {
       request = createMock<Request>({
-        user: { token },
+        user: { token, username },
       })
       request.body.crn = 'some-crn'
       request.body.offenceId = offences[0].offenceId
+      request.body.applicationContext = applicationContext
 
       personService.getOffences.mockResolvedValue(offences)
       personService.findByCrn.mockResolvedValue(person)
@@ -817,8 +871,17 @@ describe('applicationsController', () => {
 
       await requestHandler(request, response, next)
 
-      expect(applicationService.createApplication).toHaveBeenCalledWith('SOME_TOKEN', 'some-crn', offences[0])
-      expect(applicationUtils.firstPageOfApplicationJourney).toHaveBeenCalledWith(outcome.applicationId, person)
+      expect(applicationService.createApplication).toHaveBeenCalledWith(
+        { token, username },
+        'some-crn',
+        offences[0],
+        applicationContext,
+      )
+      expect(applicationUtils.firstPageOfApplicationJourney).toHaveBeenCalledWith(
+        outcome.applicationId,
+        person,
+        applicationContext,
+      )
       expect(response.redirect).toHaveBeenCalledWith(firstPage)
     })
 
@@ -827,8 +890,17 @@ describe('applicationsController', () => {
 
       await requestHandler(request, response, next)
 
-      expect(applicationService.createApplication).toHaveBeenCalledWith('SOME_TOKEN', 'some-crn', offences[0])
-      expect(applicationUtils.firstPageOfApplicationJourney).toHaveBeenCalledWith(outcome.applicationId, person)
+      expect(applicationService.createApplication).toHaveBeenCalledWith(
+        { token, username },
+        'some-crn',
+        offences[0],
+        applicationContext,
+      )
+      expect(applicationUtils.firstPageOfApplicationJourney).toHaveBeenCalledWith(
+        outcome.applicationId,
+        person,
+        applicationContext,
+      )
       expect(response.redirect).toHaveBeenCalledWith(firstPage)
     })
 
@@ -839,7 +911,9 @@ describe('applicationsController', () => {
 
       await requestHandler(request, response, next)
 
-      expect(response.redirect).toHaveBeenCalledWith(paths.applications.people.selectOffence({ crn: request.body.crn }))
+      expect(response.redirect).toHaveBeenCalledWith(
+        paths.applications.people.selectOffence({ crn: request.body.crn, applicationContext }),
+      )
       expect(addErrorMessageToFlash).toHaveBeenCalledWith(request, 'You must select the index offence', 'offenceId')
     })
   })

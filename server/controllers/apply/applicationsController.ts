@@ -28,11 +28,12 @@ import {
   getApplicationShowPageTabs,
   firstPageOfApplicationJourney,
   externalLinks,
+  startApplicationLink,
 } from '../../utils/applications/utils'
 import { getResponses } from '../../utils/applications/getResponses'
 import { isFullPerson } from '../../utils/personUtils'
 import { getPaginationDetails } from '../../utils/getPaginationDetails'
-import { ApplicationDashboardSearchOptions } from '../../@types/ui'
+import { ApplicationContext, ApplicationDashboardSearchOptions } from '../../@types/ui'
 import { getSearchOptions } from '../../utils/getSearchOptions'
 import { NoTierError, RestrictedPersonError } from '../../utils/errors'
 import peoplePaths from '../../paths/people'
@@ -186,7 +187,7 @@ export default class ApplicationsController {
 
   manageApplications(): RequestHandler {
     return async (req: Request, res: Response) => {
-      const { crn } = req.params
+      const { crn, applicationContext } = req.params
 
       const { data: applicationList } = await this.applicationService.getAll(
         req.user.token,
@@ -205,20 +206,28 @@ export default class ApplicationsController {
 
       return res.render('applications/manageApplications', {
         contextKeyDetails: personKeyDetails(person),
-        continuePath: applicationList.length > 0 ? undefined : paths.applications.people.selectOffence({ crn }),
+        continuePath:
+          applicationList.length > 0 ? undefined : paths.applications.people.selectOffence({ crn, applicationContext }),
         pageHeading: getApplicationsHeading(applicationList),
         applicationsHeader: getApplicationTableHeader(),
         applicationsRows: getApplicationTableRows(applicationList, req.session.user.id),
         applicationCount: applicationList.length,
+        ...startApplicationLink(crn, applicationContext as ApplicationContext),
+        applicationContext,
       })
     }
   }
 
-  new(): RequestHandler {
+  new(famaOverride = false): RequestHandler {
     return async (req: Request, res: Response) => {
       const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
 
-      const crnArr = req.flash('crn')
+      const { crn: famaCrn } = req.params
+
+      const famaContext: Partial<ApplicationContext> = famaOverride ? 'fama-override' : 'fama'
+      const applicationContext: ApplicationContext = famaCrn ? famaContext : 'cas'
+
+      const crnArr = [...req.flash('crn'), ...[famaCrn]].filter(Boolean)
 
       if (crnArr.length) {
         const crn = crnArr[0]
@@ -240,14 +249,27 @@ export default class ApplicationsController {
           }
           const offenceId = offencesLength === 1 ? offences[0].offenceId : null
 
+          const continueLink = famaCrn
+            ? paths.applications.people.selectOffence({ crn, applicationContext })
+            : paths.applications.people.eligibilityCheck({ crn: person.crn })
+
+          const backLink = applicationContext === 'cas' ? paths.applications.new({}) : undefined
+
           return res.render(`applications/people/confirm`, {
-            pageHeading: `Confirm ${person.name}'s details`,
+            applicationContext,
+            pageHeading:
+              applicationContext === 'cas'
+                ? `Confirm ${person.name}'s details`
+                : `Refer ${person.name} for CAS1 accommodation`,
+            secondaryHeading: `Confirm ${person.name}'s details`,
             person,
             date: DateFormats.dateObjtoUIDate(new Date()),
             dateOfBirth: DateFormats.isoDateToUIDate(person.dateOfBirth, { format: 'short' }),
             offenceId,
             errors,
             errorSummary,
+            continueLink,
+            backLink,
             ...userInput,
           })
         }
@@ -274,7 +296,8 @@ export default class ApplicationsController {
         throw new NoTierError(person.crn)
       }
 
-      if (tierScore === 'A') return res.redirect(paths.applications.people.selectOffence({ crn }))
+      if (tierScore === 'A')
+        return res.redirect(paths.applications.people.selectOffence({ crn, applicationContext: 'cas' }))
 
       return res.render('applications/people/eligibilityCheck', {
         person,
@@ -292,7 +315,7 @@ export default class ApplicationsController {
       const { crn } = req.params
 
       return res.render('applications/people/cas2Option', {
-        continuePath: paths.applications.people.selectOffence({ crn }),
+        continuePath: paths.applications.people.selectOffence({ crn, applicationContext: 'cas' }),
         backLink: paths.applications.people.eligibilityCheck({ crn }),
         cas2Link: externalLinks('cas1_interstitial').cas2Link,
       })
@@ -301,11 +324,11 @@ export default class ApplicationsController {
 
   create(): RequestHandler {
     return async (req: Request, res: Response) => {
-      const { crn, offenceId } = req.body
+      const { crn, offenceId, applicationContext } = req.body
 
       if (!offenceId) {
         addErrorMessageToFlash(req, 'You must select the index offence', 'offenceId')
-        return res.redirect(paths.applications.people.selectOffence({ crn }))
+        return res.redirect(paths.applications.people.selectOffence({ crn, applicationContext }))
       }
 
       const person = await this.personService.findByCrn(req.user.token, crn)
@@ -313,13 +336,14 @@ export default class ApplicationsController {
 
       const offences = await this.personService.getOffences(req.user.token, crn)
       const indexOffence = offences.find(o => o.offenceId === offenceId)
-      const outcome = await this.applicationService.createApplication(req.user.token, crn, indexOffence)
+      const outcome = await this.applicationService.createApplication(req.user, crn, indexOffence, applicationContext)
 
       // If this is a new CRN, it's possible that the tier is in the person requested earlier is not populated - however it should be populated in the create-application response
       // So we substitute the later and more-reliable version
       person.tier = outcome.tier
+      // No need - await this.applicationService.initializeData({ applicationContext }, req, outcome.applicationId)
 
-      return res.redirect(firstPageOfApplicationJourney(outcome.applicationId, person))
+      return res.redirect(firstPageOfApplicationJourney(outcome.applicationId, person, applicationContext))
     }
   }
 
