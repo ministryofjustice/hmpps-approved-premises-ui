@@ -71,6 +71,7 @@ import NoOffencePage from './noOffence'
 import ManageApplicationsPage from './manageApplications'
 import EligibilityCheckPage from './eligibilityCheck'
 import Cas2OptionPage from './cas2Option'
+import OverrideDetailsPage from './overrideDetails'
 
 export {
   AccessNeedsAdditionalDetailsPage,
@@ -146,4 +147,5 @@ export {
   TriggerPlanPage,
   TypeOfAccommodationPage,
   VulnerabilityPage,
+  OverrideDetailsPage,
 }

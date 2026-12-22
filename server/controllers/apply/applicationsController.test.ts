@@ -658,7 +658,7 @@ describe('applicationsController', () => {
 
     beforeEach(() => {
       request = createMock<Request>({
-        params: { crn, applicationContext },
+        params: { crn },
         user: { token },
       })
     })
@@ -670,7 +670,7 @@ describe('applicationsController', () => {
 
       expect(personService.findByCrn).toHaveBeenCalledWith(token, crn)
       expect(response.redirect).toHaveBeenCalledWith(
-        paths.applications.people.selectOffence({ crn, applicationContext }),
+        paths.applications.people.selectOffence({ crn, applicationContext: 'cas' }),
       )
     })
 

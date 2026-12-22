@@ -1,10 +1,23 @@
 import type { FullPerson } from '@approved-premises/api'
 
 import Page from '../page'
+import paths from '../../../server/paths/apply'
 
 export default class ConfirmDetailsPage extends Page {
-  constructor(private person: FullPerson) {
-    super(`Confirm ${person.name}'s details`)
+  constructor(
+    private person: FullPerson,
+    title?: string,
+  ) {
+    super(title || `Confirm ${person.name}'s details`)
+  }
+
+  static visit(person: FullPerson, isOverride = false): ConfirmDetailsPage {
+    if (isOverride) {
+      cy.visit(paths.applications.startFamaOverride({ crn: person.crn }))
+    } else {
+      cy.visit(paths.applications.startFama({ crn: person.crn }))
+    }
+    return new ConfirmDetailsPage(person, `Refer ${person.name} for CAS1 accommodation`)
   }
 
   verifyRestrictedPersonMessaging() {
@@ -13,6 +26,6 @@ export default class ConfirmDetailsPage extends Page {
   }
 
   clickSaveAndContinue() {
-    cy.get('a').contains('Save and continue').click()
+    this.clickLink('Save and continue')
   }
 }
